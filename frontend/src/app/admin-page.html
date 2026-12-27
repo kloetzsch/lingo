@@ -1,0 +1,102 @@
+<header>
+  <h1>Lektionen</h1>
+  <button matButton="outlined" type="button" (click)="copyPrompt()">Prompt kopieren</button>
+</header>
+
+@for (lesson of lessons(); track lesson.id) {
+  <div class="lesson">
+    <mat-expansion-panel (opened)="loadSentences(lesson.id)">
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ lesson.title }}</mat-panel-title>
+        <mat-panel-description>
+          {{ lesson.sentenceCount }} Sätze · {{ lesson.dueCount }} fällig
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <ul>
+        @for (sentence of sentences()[lesson.id]; track sentence.id) {
+          <li>
+            <div>
+              <strong>{{ sentence.source }}</strong>
+              @for (variant of sentence.variants; track $index) {
+                <div lang="nl">{{ variant }}</div>
+              }
+            </div>
+            <button
+              matButton
+              type="button"
+              [attr.aria-label]="'Satz „' + sentence.source + '“ löschen'"
+              (click)="removeSentence(lesson.id, sentence)"
+            >
+              Löschen
+            </button>
+          </li>
+        }
+      </ul>
+    </mat-expansion-panel>
+    <button
+      matButton
+      type="button"
+      [attr.aria-label]="'Lektion „' + lesson.title + '“ löschen'"
+      (click)="removeLesson(lesson)"
+    >
+      Löschen
+    </button>
+  </div>
+} @empty {
+  <p>Noch keine Lektionen vorhanden.</p>
+}
+
+<h2>Lektion importieren</h2>
+<p>
+  Prompt kopieren, bei Claude das Thema eintragen und das JSON hier einfügen. Bei gleichem Titel
+  werden neue Sätze ergänzt, der Lernstand bleibt erhalten.
+</p>
+<mat-form-field>
+  <mat-label>JSON</mat-label>
+  <textarea
+    matInput
+    #input
+    rows="10"
+    spellcheck="false"
+    [value]="json()"
+    (input)="edit(input.value)"
+  ></textarea>
+</mat-form-field>
+
+<div aria-live="polite">
+  @if (report(); as report) {
+    @if (report.errors.length === 0) {
+      <p>
+        ✓ „{{ report.title }}“, {{ report.sentenceCount }} Sätze, keine Fehler
+        @if (!report.isNew) {
+          <br />Lektion gibt es schon: {{ report.newSentences }} neue Sätze,
+          {{ report.newVariants }} neue Varianten
+        }
+      </p>
+    } @else {
+      <p>✗ Das JSON enthält Fehler:</p>
+      <ul>
+        @for (error of report.errors; track $index) {
+          <li class="error">{{ error }}</li>
+        }
+      </ul>
+    }
+    @for (warning of report.warnings; track $index) {
+      <p>Hinweis: {{ warning }}</p>
+    }
+  }
+</div>
+
+<div class="actions">
+  <button matButton="outlined" type="button" [disabled]="busy() || !json().trim()" (click)="check()">
+    Prüfen
+  </button>
+  <button
+    matButton="filled"
+    type="button"
+    [disabled]="busy() || report()?.errors?.length !== 0"
+    (click)="import()"
+  >
+    Importieren
+  </button>
+</div>

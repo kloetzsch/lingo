@@ -1,0 +1,44 @@
+header,
+.lesson,
+.lesson li,
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lesson {
+  align-items: flex-start;
+  margin-bottom: 8px;
+
+  mat-expansion-panel {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > button {
+    margin-top: 4px;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
