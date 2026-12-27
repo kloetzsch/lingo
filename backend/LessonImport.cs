@@ -207,7 +207,7 @@ public static partial class LessonImport
             : "";
 
     // Steuerzeichen (PostgreSQL lehnt \0 ab) und mehrfache Leerzeichen zu einem Leerzeichen.
-    private static string Clean(string text) => Blanks().Replace(text, " ").Trim();
+    public static string Clean(string text) => Blanks().Replace(text, " ").Trim();
 
     [GeneratedRegex(@"[\s\p{Cc}]+")]
     private static partial Regex Blanks();
