@@ -1,0 +1,32 @@
+name: lingo-tools
+
+services:
+  test-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: test
+    tmpfs: /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 1s
+      retries: 30
+
+  dotnet:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /work
+    volumes: [".:/work"]
+    environment:
+      HOME: /work/.tools-home
+      LINGO_TEST_DB: Host=test-db;Username=postgres;Password=test
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  npm:
+    image: node:24-alpine
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /work/frontend
+    volumes: [".:/work"]
+    environment:
+      HOME: /work/.tools-home
