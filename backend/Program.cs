@@ -32,6 +32,5 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks("/api/health");
-app.MapVocabulary();
 
 app.Run();

@@ -68,7 +68,7 @@ public static class AnswerChecker
             return false;
         }
 
-        var inflected = a.EndsWith('e') || a.EndsWith("en");
+        var inflected = a.EndsWith('e') || a.EndsWith("en", StringComparison.Ordinal);
         return !(inflected && (middleA + middleB).AsSpan().ContainsAny('t', 'd'));
     }
 
