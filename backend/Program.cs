@@ -33,5 +33,6 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthChecks("/api/health");
 app.MapLessons();
+app.MapPractice();
 
 app.Run();

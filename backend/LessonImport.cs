@@ -75,9 +75,9 @@ public static partial class LessonImport
             }
         }
 
-        if (lesson.Sentences.Count < UnitSize)
+        if (lesson.Sentences.Count < UnitComposer.Size)
         {
-            warnings = [.. warnings, $"Die Lektion hat weniger als {UnitSize} Sätze, Einheiten werden kürzer."];
+            warnings = [.. warnings, $"Die Lektion hat weniger als {UnitComposer.Size} Sätze, Einheiten werden kürzer."];
         }
         return new ImportReport(
             lesson.Title, isNew, parsed.Sentences.Count, newSentences, newVariants, [], warnings);
@@ -101,8 +101,6 @@ public static partial class LessonImport
         sentence.Variants.Add(variant);
         return variant;
     }
-
-    private const int UnitSize = 15;
 
     private static bool SameWords(string[] a, string[] b) =>
         a.Select(WordSplitter.Key).SequenceEqual(b.Select(WordSplitter.Key));
