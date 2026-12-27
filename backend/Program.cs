@@ -10,6 +10,9 @@ builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(services => new LocalCalendar(
+    services.GetRequiredService<TimeProvider>(),
+    TimeZoneInfo.FindSystemTimeZoneById(builder.Configuration["TimeZone"] ?? "Europe/Berlin")));
 builder.Services.AddDbContext<LingoDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Lingo")));
 builder.Services.AddHealthChecks().AddDbContextCheck<LingoDbContext>();
