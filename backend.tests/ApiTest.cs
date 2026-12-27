@@ -1,6 +1,8 @@
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -32,6 +34,24 @@ public abstract class ApiTest : IAsyncLifetime
     {
         using var scope = factory.Services.CreateScope();
         return await action(scope.ServiceProvider.GetRequiredService<LingoDbContext>());
+    }
+
+    protected static ImportRequest LessonJson(string title, params (string De, string[] Nl)[] sentences) =>
+        new(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            title,
+            sentences = sentences.Select(sentence => new { de = sentence.De, nl = sentence.Nl }),
+        }));
+
+    /// <summary>Importiert eine Lektion über die API und liefert ihre ID.</summary>
+    protected async Task<int> ImportLesson(string title, params (string De, string[] Nl)[] sentences)
+    {
+        var response = await Client.PostAsJsonAsync("/api/lessons/import", LessonJson(title, sentences));
+        response.EnsureSuccessStatusCode();
+        return await WithDb(db => db.Lessons
+            .Where(lesson => lesson.TitleKey == title.ToLowerInvariant())
+            .Select(lesson => lesson.Id)
+            .SingleAsync());
     }
 
     public Task InitializeAsync() => Task.CompletedTask;
