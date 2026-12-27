@@ -1,6 +1,6 @@
 # Lingo: Satztraining – Design
 
-Stand: 2026-12-27. Status: Entwurf, noch nicht freigegeben.
+Stand: 2026-12-27. Status: vom Nutzer freigegeben.
 
 Mit **[Festlegung]** markierte Punkte hat Claude entschieden, nicht der Nutzer. Sie dürfen korrigiert werden.
 
@@ -19,7 +19,7 @@ Der Nutzer hat den Duolingo-Kurs für Niederländisch abgeschlossen und will mit
 
 - Login, mehrere Nutzer, Betrieb außerhalb des eigenen Rechners
 - Niederländisch → Deutsch (vom Nutzer so entschieden) und weitere Sprachen. Richtung und Sprache werden schon gespeichert, damit beides später ohne Verlust des Lernstands dazukommen kann. Deutsche Varianten und ein erweitertes Importformat gehören nicht zu dieser Version.
-- Editor für einzelne Sätze, Wort-Statistiken, Audio, Punkte, Streaks
+- Bearbeiten einzelner Sätze (Löschen geht), Wort-Statistiken, Audio, Punkte, Streaks
 
 ## Was es zum Fehlschlag machen würde
 
@@ -51,7 +51,7 @@ Der Nutzer hat A gewählt: Es deckt alle Wünsche ab und verbaut B nicht.
 | Progress | Satz und Richtung (vorerst immer `de-nl`), Stufe 1–5, fällig am (Datum). Kein Eintrag heißt: neuer Satz. |
 | Attempt | Satz und Richtung, Antwort, Ergebnis, Kacheln benutzt, Wiederholung ja/nein, Zeitpunkt, Stufe und Fälligkeit vor dem Versuch |
 
-Löschen einer Lektion löscht alles, was an ihr hängt.
+Löschen einer Lektion oder eines Satzes löscht alles, was daran hängt.
 
 ## Import
 
@@ -74,7 +74,7 @@ Löschen einer Lektion löscht alles, was an ihr hängt.
 - Fehler: ungültiges JSON, fehlender Titel, keine Sätze, leerer deutscher Text, keine oder leere niederländische Variante, Titel über 200 oder Satz über 500 Zeichen. Fehler nennen die Nummer des Satzes.
 - Hinweise ohne Abbruch: weniger als 15 Sätze; derselbe deutsche Satz mehrfach (Varianten werden zusammengeführt).
 - **[Festlegung]** Ein umschließender Markdown-Codeblock wird entfernt, unbekannte Felder werden ignoriert.
-- Gibt es den Titel schon, werden neue Sätze und Varianten hinten ergänzt. Bestehende Sätze, die Hauptlösung und der Lernstand bleiben unverändert. Es wird nie etwas entfernt. Prüfen zeigt an, wie viele Sätze und Varianten neu sind.
+- Gibt es den Titel schon, werden neue Sätze und Varianten hinten ergänzt. Bestehende Sätze, die Hauptlösung und der Lernstand bleiben unverändert. Der Import entfernt nie etwas. Prüfen zeigt an, wie viele Sätze und Varianten neu sind.
 
 **Prompt kopieren** legt eine deutsche Vorlage in die Zwischenablage. Sie enthält den Platzhalter `[THEMA]`, bittet um 40 Sätze auf fortgeschrittenem Niveau, verlangt alle natürlichen niederländischen Varianten (die üblichste zuerst), zeigt das JSON-Format und fordert ausschließlich JSON als Antwort. **[Festlegung]** Satzzahl und Niveau.
 
@@ -164,7 +164,16 @@ JSON einfügen: [                               ]  [Prüfen]
 ✓ „Auf Reisen“, 35 Sätze, keine Fehler      [Importieren]
 ```
 
-Löschen fragt nach, weil auch der Lernstand verschwindet.
+Ein Klick auf eine Lektion klappt ihre Sätze mit allen Varianten auf. Jeder Satz hat dort einen eigenen Löschknopf:
+
+```
+Im Restaurant      40 Sätze   12 fällig          [Löschen]
+  Ich hätte gern einen Tisch am Fenster.         [Löschen]
+    Ik wil graag een tafel bij het raam.
+    Ik zou graag een tafel bij het raam willen.
+```
+
+Löschen fragt bei Lektionen und Sätzen nach, weil auch der Lernstand verschwindet. **[Festlegung]** Steht ein gelöschter Satz bei einem späteren Import wieder im JSON, wird er als neuer Satz angelegt.
 
 Schlägt eine Anfrage fehl, bleibt die Eingabe erhalten und eine Meldung erscheint. Der Versuch lässt sich erneut abschicken.
 
