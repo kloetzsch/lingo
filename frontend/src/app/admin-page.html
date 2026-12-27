@@ -88,7 +88,12 @@
 </div>
 
 <div class="actions">
-  <button matButton="outlined" type="button" [disabled]="busy() || !json().trim()" (click)="check()">
+  <button
+    matButton="outlined"
+    type="button"
+    [disabled]="busy() || !json().trim()"
+    (click)="check()"
+  >
     Prüfen
   </button>
   <button

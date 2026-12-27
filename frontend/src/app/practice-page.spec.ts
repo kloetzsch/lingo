@@ -196,6 +196,52 @@ describe('PracticePage', () => {
     await fixture.whenStable();
   });
 
+  it('prüft auch im Kachelmodus mit Enter', async () => {
+    await start([TEA]);
+    await click(button('Kacheln zeigen'));
+    http.expectOne('/api/sentences/1/tiles').flush(['ik', 'thee']);
+    await fixture.whenStable();
+    const [ik] = page.querySelectorAll<HTMLButtonElement>('.tiles button');
+    expect(document.activeElement).toBe(ik);
+    await click(ik);
+    const press = async (repeat: boolean) => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Enter',
+        repeat,
+        cancelable: true,
+        bubbles: true,
+      });
+      ik.dispatchEvent(event);
+      await fixture.whenStable();
+      // Sonst löst der Browser einen Klick aus und nimmt das Wort zurück.
+      expect(event.defaultPrevented).toBe(true);
+    };
+    await press(true);
+    http.expectNone('/api/attempts');
+    await press(false);
+    const request = http.expectOne('/api/attempts');
+    expect(request.request.body.answer).toBe('ik');
+    request.flush(RIGHT);
+    await fixture.whenStable();
+  });
+
+  it('überspringt einen inzwischen gelöschten Satz', async () => {
+    await start([TEA, TABLE]);
+    await type('ik wil thee');
+    await enter();
+    http.expectOne('/api/attempts').flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    expect(document.body.textContent).toContain('Dieser Satz wurde gelöscht.');
+    expect(page.textContent).toContain('Ein Tisch am Fenster.');
+    expect(page.textContent).toContain('1 / 1');
+    expect(input().value).toBe('');
+
+    await click(button('Kacheln zeigen'));
+    http.expectOne('/api/sentences/2/tiles').flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    expect(page.textContent).not.toContain('Ein Tisch am Fenster.');
+  });
+
   it('wertet „Weiß ich nicht“ ohne Antwort', async () => {
     await start([TABLE]);
     await click(button('Weiß ich nicht'));

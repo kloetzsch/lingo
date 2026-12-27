@@ -31,7 +31,7 @@ public static class AnswerChecker
 
     /// <summary>
     /// Verzeiht genau einen Vertipper in längeren Wörtern, aber nichts, was nach Grammatik
-    /// aussieht: Endungen, Zeitformen mit t/d und andere bekannte Wörter bleiben Fehler.
+    /// aussieht: Endungen, andere Zeitformen und andere bekannte Wörter bleiben Fehler.
     /// </summary>
     public static bool IsTypo(string expected, string given, IReadOnlySet<string> knownWords)
     {
@@ -69,7 +69,18 @@ public static class AnswerChecker
         }
 
         var inflected = a.EndsWith('e') || a.EndsWith("en", StringComparison.Ordinal);
-        return !(inflected && (middleA + middleB).AsSpan().ContainsAny('t', 'd'));
+        return !(inflected && LooksLikeOtherForm(middleA, middleB));
+    }
+
+    // Bei Wörtern auf -e/-en: werkten/werken, gaven/geven, moesten/moeten, liggen/leggen.
+    private static bool LooksLikeOtherForm(string expected, string given)
+    {
+        const string vowels = "aeiouy";
+        var changed = expected + given;
+        return changed.AsSpan().ContainsAny('t', 'd')
+            || changed == "s"
+            || (expected.Length == 1 && given.Length == 1
+                && vowels.Contains(expected) && vowels.Contains(given));
     }
 
     // Editierabstand über Wörter, danach Rückverfolgung des günstigsten Wegs.

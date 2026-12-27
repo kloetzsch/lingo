@@ -11,7 +11,7 @@
         @if (session.isRepeat()) {
           Wiederholung, noch {{ session.repeatsLeft() }}
         } @else {
-          {{ session.position() }} / {{ session.total }}
+          {{ session.position() }} / {{ session.total() }}
         }
       </span>
     }
@@ -65,7 +65,7 @@
       <form (submit)="$event.preventDefault(); check()">
         @if (tiles(); as tiles) {
           <p class="answer" lang="nl" aria-live="polite">{{ answer() }}</p>
-          <div class="tiles" lang="nl">
+          <div #tileList class="tiles" lang="nl" (keydown.enter)="checkFromTile($event)">
             @for (tile of tiles; track $index) {
               <button
                 [matButton]="picked().includes($index) ? 'tonal' : 'outlined'"
@@ -96,12 +96,7 @@
         <div class="actions">
           <button matButton="filled" type="submit" [disabled]="busy() || !hasWord()">Prüfen</button>
           @if (!tiles()) {
-            <button
-              matButton
-              type="button"
-              [disabled]="busy()"
-              (click)="showTiles(sentence.id)"
-            >
+            <button matButton type="button" [disabled]="busy()" (click)="showTiles(sentence.id)">
               Kacheln zeigen
             </button>
           }
@@ -111,11 +106,11 @@
         </div>
       </form>
     }
-  } @else if (session.total === 0) {
+  } @else if (session.total() === 0) {
     <p>Hier gibt es noch keine Sätze.</p>
     <a matButton="filled" routerLink="/verwaltung">Lektion anlegen</a>
   } @else {
-    <p>{{ session.firstTryCorrect() }} von {{ session.total }} im ersten Versuch richtig</p>
+    <p>{{ session.firstTryCorrect() }} von {{ session.total() }} im ersten Versuch richtig</p>
     @if (session.wrong().length > 0) {
       <h2>Diese Sätze kommen morgen wieder</h2>
       <ul>

@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -19,6 +20,8 @@ export class PracticePage {
 
   private readonly answerInput = viewChild<ElementRef<HTMLElement>>('answerInput');
   private readonly nextButton = viewChild('nextButton', { read: ElementRef<HTMLElement> });
+
+  private readonly tileList = viewChild<ElementRef<HTMLElement>>('tileList');
 
   protected readonly title = signal('');
   protected readonly session = signal<PracticeSession | undefined>(undefined);
@@ -53,6 +56,7 @@ export class PracticePage {
     this.load();
     // Nur mit der Tastatur üben: Der Fokus folgt dem jeweils neuen Element.
     effect(() => this.answerInput()?.nativeElement.focus());
+    effect(() => this.tileList()?.nativeElement.querySelector('button')?.focus());
     effect(() => this.nextButton()?.nativeElement.focus());
   }
 
@@ -76,7 +80,7 @@ export class PracticePage {
         this.busy.set(false);
         this.tiles.set(tiles);
       },
-      error: () => this.fail('Die Kacheln konnten nicht geladen werden.'),
+      error: (error) => this.failSentence(error, 'Die Kacheln konnten nicht geladen werden.'),
     });
   }
 
@@ -89,6 +93,14 @@ export class PracticePage {
   protected check() {
     if (this.hasWord()) {
       this.submit(this.answer());
+    }
+  }
+
+  /** Enter prüft auch im Kachelmodus, statt die fokussierte Kachel noch einmal anzutippen. */
+  protected checkFromTile(event: Event) {
+    event.preventDefault();
+    if (!(event as KeyboardEvent).repeat) {
+      this.check();
     }
   }
 
@@ -149,7 +161,11 @@ export class PracticePage {
           this.skipped.set(answer === null);
           this.result.set(result);
         },
-        error: () => this.fail('Die Antwort konnte nicht geprüft werden. Bitte noch einmal senden.'),
+        error: (error) =>
+          this.failSentence(
+            error,
+            'Die Antwort konnte nicht geprüft werden. Bitte noch einmal senden.',
+          ),
       });
   }
 
@@ -168,6 +184,17 @@ export class PracticePage {
     this.result.set(undefined);
     this.skipped.set(false);
     this.accepted.set(false);
+  }
+
+  /** 404 heißt: Der Satz wurde inzwischen gelöscht. Dann geht es mit dem nächsten weiter. */
+  private failSentence(error: HttpErrorResponse, message: string) {
+    if (error.status !== 404) {
+      this.fail(message);
+      return;
+    }
+    this.session()?.drop();
+    this.resetSentence();
+    this.fail('Dieser Satz wurde gelöscht.');
   }
 
   private fail(message: string) {

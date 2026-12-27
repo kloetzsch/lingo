@@ -15,6 +15,13 @@ public class AnswerCheckerTests
     [InlineData("pakten", "pakken", false)]
     [InlineData("antwoordden", "antwoorden", false)]
     [InlineData("antwoordde", "antwoorde", false)]
+    [InlineData("gaven", "geven", false)]            // Zeitform durch anderen Vokal
+    [InlineData("spraken", "spreken", false)]
+    [InlineData("moesten", "moeten", false)]
+    [InlineData("moeten", "moesten", false)]
+    [InlineData("liggen", "leggen", false)]
+    [InlineData("kunnen", "kennen", false)]
+    [InlineData("drinken", "drimken", true)]         // Konsonant vertippt
     [InlineData("lopen", "kopen", false)]            // bekanntes anderes Wort
     [InlineData("restaurant", "restuarnat", false)]  // zwei Fehler
     public void Tippfehler(string expected, string given, bool typo) =>

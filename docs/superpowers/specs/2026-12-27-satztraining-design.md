@@ -94,7 +94,7 @@ Das Backend wertet aus. Die Antwort wird genauso zerlegt und wortweise (Editiera
   - Das erwartete Wort hat mindestens 5 Buchstaben.
   - Es ist genau ein Buchstabe falsch, zu viel, zu wenig oder mit dem Nachbarn vertauscht.
   - Die letzten zwei Buchstaben stimmen überein. So bleiben `word`/`wordt` und `werk`/`werkt` Fehler.
-  - Endet das erwartete oder das getippte Wort auf `-e` oder `-en`, betrifft die Abweichung kein `t` oder `d`. So bleiben Zeitfehler wie `werken`/`werkten`, `pakken`/`pakten` und `antwoorden`/`antwoordden` Fehler.
+  - Endet das erwartete oder das getippte Wort auf `-e` oder `-en`, betrifft die Abweichung kein `t` oder `d`, tauscht keinen Vokal gegen einen anderen und fügt kein `s` ein oder lässt eines weg. So bleiben andere Zeitformen und Verben wie `werken`/`werkten`, `antwoorden`/`antwoordden`, `geven`/`gaven`, `moeten`/`moesten` und `liggen`/`leggen` Fehler.
   - Das getippte Wort kommt nicht selbst in einer Variante irgendeiner Lektion vor. So bleibt `kopen` statt `lopen` ein Fehler, wenn `kopen` bekannt ist.
 - **[Festlegung]** Fehlende oder falsche Akzente (`een` statt `één`) gelten in jedem Wort als Tippfehler.
 - **[Festlegung]** „Weiß ich nicht“ zeigt die Hauptlösung und zählt als falsch. Eine leere Antwort lässt sich nicht abschicken.
@@ -103,6 +103,7 @@ Das Backend wertet aus. Die Antwort wird genauso zerlegt und wortweise (Editiera
 
 ## Wortkacheln
 
+- Enter prüft auch hier, die Leertaste tippt eine Kachel an.
 - Der Knopf „Kacheln zeigen“ ersetzt das Textfeld für diesen Satz. Antippen fügt ein Wort an, erneutes Antippen nimmt es zurück.
 - Die Kacheln enthalten die Wörter der Hauptlösung und bis zu 4 falsche aus anderen Sätzen derselben Lektion. Falsche Kacheln kommen in keiner Variante des Satzes vor. **[Festlegung]** Anzahl.
 - **[Festlegung]** Das erste Wort des Satzes erscheint kleingeschrieben, damit es nichts verrät.
@@ -175,7 +176,9 @@ Im Restaurant      40 Sätze   12 fällig          [Löschen]
 
 Löschen fragt bei Lektionen und Sätzen nach, weil auch der Lernstand verschwindet. **[Festlegung]** Steht ein gelöschter Satz bei einem späteren Import wieder im JSON, wird er als neuer Satz angelegt.
 
-Schlägt eine Anfrage fehl, bleibt die Eingabe erhalten und eine Meldung erscheint. Der Versuch lässt sich erneut abschicken.
+Wurde ein Satz während der Einheit gelöscht, wird er übersprungen.
+
+Schlägt eine andere Anfrage fehl, bleibt die Eingabe erhalten und eine Meldung erscheint. Der Versuch lässt sich erneut abschicken.
 
 ## Tests
 
