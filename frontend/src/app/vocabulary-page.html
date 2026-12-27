@@ -1,0 +1,33 @@
+<h1>Vokabeln</h1>
+
+<form [formGroup]="form" #formDirective="ngForm" (ngSubmit)="add(formDirective)">
+  <mat-form-field>
+    <mat-label>Begriff</mat-label>
+    <input matInput formControlName="term" />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Übersetzung</mat-label>
+    <input matInput formControlName="translation" />
+  </mat-form-field>
+  <button matButton="filled" type="submit">Hinzufügen</button>
+</form>
+
+<mat-list>
+  @for (entry of entries(); track entry.id) {
+    <mat-list-item>
+      <span matListItemTitle>{{ entry.term }}</span>
+      <span matListItemLine>{{ entry.translation }}</span>
+      <button
+        matIconButton
+        matListItemMeta
+        type="button"
+        [attr.aria-label]="entry.term + ' löschen'"
+        (click)="remove(entry.id)"
+      >
+        <mat-icon fontSet="material-symbols-outlined">delete</mat-icon>
+      </button>
+    </mat-list-item>
+  } @empty {
+    <p>Noch keine Vokabeln vorhanden.</p>
+  }
+</mat-list>

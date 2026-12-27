@@ -1,0 +1,14 @@
+@host = http://localhost:5103
+
+GET {{host}}/api/vocabulary
+
+###
+
+POST {{host}}/api/vocabulary
+Content-Type: application/json
+
+{ "term": "house", "translation": "Haus" }
+
+###
+
+DELETE {{host}}/api/vocabulary/1
