@@ -1,0 +1,132 @@
+@if (loadFailed()) {
+  <p>Die Einheit konnte nicht geladen werden.</p>
+  <button matButton="filled" type="button" (click)="load()">Erneut versuchen</button>
+}
+
+@if (session(); as session) {
+  <header>
+    <h1>{{ title() }}</h1>
+    @if (session.current()) {
+      <span>
+        @if (session.isRepeat()) {
+          Wiederholung, noch {{ session.repeatsLeft() }}
+        } @else {
+          {{ session.position() }} / {{ session.total }}
+        }
+      </span>
+    }
+  </header>
+
+  @if (session.current(); as sentence) {
+    <p class="source">{{ sentence.source }}</p>
+
+    @if (result(); as result) {
+      @if (!skipped()) {
+        <p class="answer" lang="nl">{{ answer() }}</p>
+      }
+      <div class="result" [class.correct]="result.correct || accepted()" aria-live="polite">
+        @if (result.correct) {
+          <strong>✓ Richtig</strong>
+        } @else if (accepted()) {
+          <strong>✓ Als richtig gespeichert</strong>
+        } @else {
+          <strong>✗ {{ skipped() ? 'Die Lösung' : 'Noch nicht richtig' }}</strong>
+        }
+        @for (deviation of deviations(); track $index) {
+          <div>{{ deviation }}</div>
+        }
+        @if (!result.correct) {
+          <div class="solution" lang="nl">{{ result.solution }}</div>
+        }
+      </div>
+      <div class="actions">
+        <button
+          #nextButton
+          matButton="filled"
+          type="button"
+          disabledInteractive
+          [disabled]="busy()"
+          (keydown.enter)="ignoreHeldEnter($event)"
+          (click)="next()"
+        >
+          Weiter
+        </button>
+        @if (accepted()) {
+          <button matButton type="button" [disabled]="busy()" (click)="undoAccept()">
+            Rückgängig
+          </button>
+        } @else if (!result.correct && !skipped()) {
+          <button matButton type="button" [disabled]="busy()" (click)="accept()">
+            Meine Antwort war auch richtig
+          </button>
+        }
+      </div>
+    } @else {
+      <form (submit)="$event.preventDefault(); check()">
+        @if (tiles(); as tiles) {
+          <p class="answer" lang="nl" aria-live="polite">{{ answer() }}</p>
+          <div class="tiles" lang="nl">
+            @for (tile of tiles; track $index) {
+              <button
+                [matButton]="picked().includes($index) ? 'tonal' : 'outlined'"
+                type="button"
+                [attr.aria-pressed]="picked().includes($index)"
+                (click)="toggleTile($index)"
+              >
+                {{ tile }}
+              </button>
+            }
+          </div>
+        } @else {
+          <mat-form-field>
+            <mat-label>Auf Niederländisch</mat-label>
+            <input
+              #answerInput
+              matInput
+              lang="nl"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="500"
+              [value]="text()"
+              (input)="text.set(answerInput.value)"
+            />
+          </mat-form-field>
+        }
+        <div class="actions">
+          <button matButton="filled" type="submit" [disabled]="busy() || !hasWord()">Prüfen</button>
+          @if (!tiles()) {
+            <button
+              matButton
+              type="button"
+              [disabled]="busy()"
+              (click)="showTiles(sentence.id)"
+            >
+              Kacheln zeigen
+            </button>
+          }
+          <button matButton type="button" [disabled]="busy()" (click)="skip()">
+            Weiß ich nicht
+          </button>
+        </div>
+      </form>
+    }
+  } @else if (session.total === 0) {
+    <p>Hier gibt es noch keine Sätze.</p>
+    <a matButton="filled" routerLink="/verwaltung">Lektion anlegen</a>
+  } @else {
+    <p>{{ session.firstTryCorrect() }} von {{ session.total }} im ersten Versuch richtig</p>
+    @if (session.wrong().length > 0) {
+      <h2>Diese Sätze kommen morgen wieder</h2>
+      <ul>
+        @for (sentence of session.wrong(); track sentence.id) {
+          <li>{{ sentence.source }}</li>
+        }
+      </ul>
+    }
+    <div class="actions">
+      <button matButton="filled" type="button" (click)="load()">Noch eine Einheit</button>
+      <a matButton routerLink="/">Zur Übersicht</a>
+    </div>
+  }
+}

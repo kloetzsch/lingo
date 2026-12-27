@@ -31,25 +31,29 @@ public static class AttemptEndpoints
             }
 
             var result = await Evaluate(db, sentence, answer);
-            // Schon gespeichert, nur die Antwort ging verloren: nicht noch einmal werten.
-            if (await db.Attempts.AnyAsync(attempt => attempt.Id == request.Id))
+            // Dieselbe Id heißt: Die Antwort des Servers ging verloren. Dann nicht noch einmal
+            // werten, sondern den gespeicherten Versuch ersetzen.
+            var attempt = await db.Attempts.FindAsync(request.Id);
+            if (attempt is null)
             {
-                return TypedResults.Ok(result);
+                var progress = sentence.Progress.SingleOrDefault();
+                attempt = new Attempt
+                {
+                    Id = request.Id,
+                    IsRepeat = request.IsRepeat,
+                    CreatedAt = time.GetUtcNow(),
+                    StageBefore = progress?.Stage,
+                    DueBefore = progress?.DueOn,
+                };
+                sentence.Attempts.Add(attempt);
             }
-
-            var progress = sentence.Progress.SingleOrDefault();
-            var attempt = new Attempt
+            else if (attempt.SentenceId != sentence.Id || attempt.AcceptedVariantId is not null)
             {
-                Id = request.Id,
-                Answer = answer,
-                Correct = result.Correct,
-                UsedTiles = request.UsedTiles,
-                IsRepeat = request.IsRepeat,
-                CreatedAt = time.GetUtcNow(),
-                StageBefore = progress?.Stage,
-                DueBefore = progress?.DueOn,
-            };
-            sentence.Attempts.Add(attempt);
+                return TypedResults.Conflict();
+            }
+            attempt.Answer = answer;
+            attempt.Correct = result.Correct;
+            attempt.UsedTiles = request.UsedTiles;
             UpdateProgress(sentence, attempt, calendar);
             await db.SaveChangesAsync();
             return TypedResults.Ok(result);

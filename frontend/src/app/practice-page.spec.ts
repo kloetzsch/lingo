@@ -1,0 +1,260 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { PracticePage } from './practice-page';
+import { AttemptResult, UnitSentence } from './practice.service';
+
+const TEA = { id: 1, source: 'Ich will Tee.' };
+const TABLE = { id: 2, source: 'Ein Tisch am Fenster.' };
+const RIGHT: AttemptResult = { correct: true, solution: 'Ik wil thee.', diff: [] };
+const WRONG: AttemptResult = {
+  correct: false,
+  solution: 'Een tafel bij het raam.',
+  diff: [
+    { kind: 'equal', expected: 'Een', given: 'een' },
+    { kind: 'wrong', expected: 'het', given: 'de' },
+  ],
+};
+
+describe('PracticePage', () => {
+  let fixture: ComponentFixture<PracticePage>;
+  let http: HttpTestingController;
+  let page: HTMLElement;
+
+  async function start(sentences: UnitSentence[], title: string | null = 'Im Restaurant') {
+    TestBed.configureTestingModule({
+      imports: [PracticePage],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap(title ? { lessonId: '1' } : {}) } },
+        },
+      ],
+    });
+    fixture = TestBed.createComponent(PracticePage);
+    page = fixture.nativeElement;
+    document.body.append(page);
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne(title ? '/api/units?lessonId=1' : '/api/units').flush({ title, sentences });
+    await fixture.whenStable();
+  }
+
+  afterEach(() => {
+    http.verify();
+    page.remove();
+  });
+
+  const findButton = (text: string) =>
+    [...page.querySelectorAll('button')].find((b) => b.textContent?.trim() === text);
+
+  const button = (text: string) => findButton(text)!;
+
+  const input = () => page.querySelector('input')!;
+
+  async function click(element: HTMLElement) {
+    element.click();
+    await fixture.whenStable();
+  }
+
+  async function type(text: string) {
+    input().value = text;
+    input().dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  /** Enter im Textfeld: Der Browser schickt das Formular ab. */
+  async function enter() {
+    page.querySelector('form')!.requestSubmit();
+    await fixture.whenStable();
+  }
+
+  async function answer(text: string, result: AttemptResult) {
+    await type(text);
+    await enter();
+    const request = http.expectOne('/api/attempts');
+    request.flush(result);
+    await fixture.whenStable();
+    return request.request.body;
+  }
+
+  it('prüft mit Enter und zeigt Abweichung und Lösung', async () => {
+    await start([TABLE]);
+    expect(page.textContent).toContain('Im Restaurant');
+    expect(page.textContent).toContain('1 / 1');
+    expect(page.textContent).toContain('Ein Tisch am Fenster.');
+    const body = await answer('een tafel bij de raam', WRONG);
+    expect(body).toMatchObject({
+      sentenceId: 2,
+      answer: 'een tafel bij de raam',
+      usedTiles: false,
+      isRepeat: false,
+    });
+    expect(page.textContent).toContain('„de“ → „het“');
+    expect(page.textContent).toContain('Een tafel bij het raam.');
+    expect(document.activeElement).toBe(button('Weiter'));
+  });
+
+  it('zeigt fehlende und überzählige Wörter', async () => {
+    await start([TEA]);
+    await answer('ik thee nu', {
+      ...WRONG,
+      diff: [
+        { kind: 'missing', expected: 'wil', given: null },
+        { kind: 'extra', expected: null, given: 'nu' },
+      ],
+    });
+    expect(page.textContent).toContain('fehlt: „wil“');
+    expect(page.textContent).toContain('zu viel: „nu“');
+  });
+
+  it('zeigt verziehene Tippfehler bei richtiger Antwort', async () => {
+    await start([TEA], null);
+    expect(page.textContent).toContain('Zufällige Einheit');
+    await answer('restuarant', {
+      ...RIGHT,
+      diff: [{ kind: 'typo', expected: 'restaurant', given: 'restuarant' }],
+    });
+    expect(page.textContent).toContain('Richtig');
+    expect(page.textContent).toContain('Tippfehler: „restuarant“ → „restaurant“');
+    expect(findButton('Meine Antwort war auch richtig')).toBeUndefined();
+  });
+
+  it('sperrt Prüfen ohne Wort', async () => {
+    await start([TEA]);
+    expect(button('Prüfen').disabled).toBe(true);
+    await type('?!');
+    expect(button('Prüfen').disabled).toBe(true);
+    await type('ik');
+    expect(button('Prüfen').disabled).toBe(false);
+  });
+
+  it('schickt nicht doppelt ab', async () => {
+    await start([TEA]);
+    await type('ik wil thee');
+    await enter();
+    page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    http.expectOne('/api/attempts').flush(RIGHT);
+    await fixture.whenStable();
+  });
+
+  it('überspringt das Ergebnis bei gehaltenem Enter nicht', async () => {
+    await start([TEA, TABLE]);
+    await answer('ik wil thee', RIGHT);
+    const held = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      repeat: true,
+      cancelable: true,
+      bubbles: true,
+    });
+    button('Weiter').dispatchEvent(held);
+    expect(held.defaultPrevented).toBe(true);
+    expect(page.textContent).toContain('Ich will Tee.');
+    await click(button('Weiter'));
+    expect(page.textContent).toContain('Ein Tisch am Fenster.');
+    expect(document.activeElement).toBe(input());
+    expect(input().value).toBe('');
+  });
+
+  it('behält die Antwort bei einem Fehler', async () => {
+    await start([TEA]);
+    await type('ik wil thee');
+    await enter();
+    const failed = http.expectOne('/api/attempts');
+    failed.flush(null, { status: 502, statusText: 'Fehler' });
+    await fixture.whenStable();
+    expect(input().value).toBe('ik wil thee');
+    await enter();
+    const retry = http.expectOne('/api/attempts');
+    expect(retry.request.body.id).toBe(failed.request.body.id);
+    retry.flush(RIGHT);
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Richtig');
+  });
+
+  it('baut die Antwort aus Kacheln', async () => {
+    await start([TEA]);
+    await click(button('Kacheln zeigen'));
+    http.expectOne('/api/sentences/1/tiles').flush(['de', 'en', 'man', 'de', 'vrouw']);
+    await fixture.whenStable();
+    expect(page.querySelector('input')).toBeNull();
+    const tiles = () => [...page.querySelectorAll<HTMLButtonElement>('.tiles button')];
+    const [de1, en, man, de2, vrouw] = tiles();
+    for (const tile of [de1, man, en, de2, vrouw]) {
+      await click(tile);
+    }
+    expect(page.querySelector('.answer')?.textContent?.trim()).toBe('de man en de vrouw');
+    await click(tiles()[0]);
+    expect(page.querySelector('.answer')?.textContent?.trim()).toBe('man en de vrouw');
+    await click(button('Prüfen'));
+    const request = http.expectOne('/api/attempts');
+    expect(request.request.body).toMatchObject({ answer: 'man en de vrouw', usedTiles: true });
+    request.flush(RIGHT);
+    await fixture.whenStable();
+  });
+
+  it('wertet „Weiß ich nicht“ ohne Antwort', async () => {
+    await start([TABLE]);
+    await click(button('Weiß ich nicht'));
+    const request = http.expectOne('/api/attempts');
+    expect(request.request.body.answer).toBeNull();
+    request.flush({ ...WRONG, diff: [] });
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Een tafel bij het raam.');
+    expect(findButton('Meine Antwort war auch richtig')).toBeUndefined();
+  });
+
+  it('kann eine Antwort anerkennen und das rückgängig machen', async () => {
+    await start([TABLE]);
+    const { id } = await answer('een tafel bij de raam', WRONG);
+    await click(button('Meine Antwort war auch richtig'));
+    expect(button('Weiter').getAttribute('aria-disabled')).toBe('true');
+    await click(button('Weiter'));
+    http.expectOne(`/api/attempts/${id}/accept`).flush(null);
+    await fixture.whenStable();
+    await click(button('Rückgängig'));
+    http.expectOne({ method: 'DELETE', url: `/api/attempts/${id}/accept` }).flush(null);
+    await fixture.whenStable();
+    expect(findButton('Meine Antwort war auch richtig')).toBeDefined();
+    await click(button('Weiter'));
+    expect(page.textContent).toContain('Wiederholung, noch 1');
+  });
+
+  it('wiederholt anerkannte Sätze nicht', async () => {
+    await start([TABLE]);
+    const { id } = await answer('een tafel bij de raam', WRONG);
+    await click(button('Meine Antwort war auch richtig'));
+    http.expectOne(`/api/attempts/${id}/accept`).flush(null);
+    await fixture.whenStable();
+    await click(button('Weiter'));
+    expect(page.textContent).toContain('1 von 1 im ersten Versuch richtig');
+  });
+
+  it('zeigt am Ende die Zusammenfassung', async () => {
+    await start([TEA, TABLE]);
+    const first = await answer('ik wil thee', RIGHT);
+    await click(button('Weiter'));
+    await answer('een tafel bij de raam', WRONG);
+    await click(button('Weiter'));
+    const repeat = await answer('een tafel bij het raam', RIGHT);
+    expect(repeat.isRepeat).toBe(true);
+    expect(repeat.id).not.toBe(first.id);
+    await click(button('Weiter'));
+    expect(page.textContent).toContain('1 von 2 im ersten Versuch richtig');
+    expect(page.textContent).toContain('Ein Tisch am Fenster.');
+    expect(page.textContent).not.toContain('Ich will Tee.');
+    await click(button('Noch eine Einheit'));
+    http.expectOne('/api/units?lessonId=1').flush({ title: 'Im Restaurant', sentences: [TEA] });
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Ich will Tee.');
+  });
+
+  it('verweist bei leerer Einheit auf die Verwaltung', async () => {
+    await start([], null);
+    expect(page.textContent).toContain('Hier gibt es noch keine Sätze.');
+    expect(page.querySelector('a[href="/verwaltung"]')).not.toBeNull();
+  });
+});

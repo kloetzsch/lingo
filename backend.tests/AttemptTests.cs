@@ -76,6 +76,19 @@ public class AttemptTests : ApiTest
     }
 
     [Fact]
+    public async Task Gleiche_Id_mit_neuer_Antwort_ersetzt_den_Versuch()
+    {
+        var sentence = await NewSentence(stage: 2);
+        var request = Request(sentence, "ik wil koffie");
+        await Send(request);
+
+        Assert.True((await Send(request with { Answer = "ik wil thee" })).Correct);
+
+        Assert.Equal("ik wil thee", await WithDb(db => db.Attempts.Select(attempt => attempt.Answer).SingleAsync()));
+        Assert.Equal((3, Today.AddDays(7)), await State(sentence));
+    }
+
+    [Fact]
     public async Task Anerkennen_wertet_vom_Vorher_Stand()
     {
         var sentence = await NewSentence(stage: 3);
