@@ -13,7 +13,11 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      // Systemschrift: Lingo soll ohne Internet funktionieren.
+      typography: (
+        plain-family: 'system-ui, sans-serif',
+        brand-family: 'system-ui, sans-serif',
+      ),
       density: 0,
     )
   );
