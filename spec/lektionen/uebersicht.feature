@@ -1,6 +1,6 @@
 # language: de
 Funktionalität: Übersicht der Lektionen
-  Die Startseite zeigt, wo etwas zu üben ist. Von hier aus beginnt jede Einheit.
+  Die Startseite zeigt, wo etwas zu üben ist. Von hier aus beginne ich eine Einheit.
 
   Regel: Zu jeder Lektion stehen die Zahl aller, der fälligen und der neuen Sätze
 
@@ -10,11 +10,11 @@ Funktionalität: Übersicht der Lektionen
       Wenn ich die Übersicht öffne
       Dann zeigt sie:
         | Lektion       | Sätze | fällig | neu |
-        | Im Restaurant | 40    | 12     | 5   |
         | Auf Reisen    | 20    | 0      | 20  |
+        | Im Restaurant | 40    | 12     | 5   |
 
   @browser
-  Regel: Eine Einheit übt eine gewählte Lektion oder zufällige Sätze aus allen
+  Regel: Eine Einheit übt eine gewählte Lektion oder alle Lektionen
 
     Szenario: Lektion wählen
       Angenommen es gibt die Lektionen "Im Restaurant" und "Auf Reisen"

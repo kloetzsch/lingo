@@ -2,18 +2,26 @@
 Funktionalität: Sätze wiederholen
   Sätze kommen in wachsenden Abständen wieder, damit sie im Gedächtnis bleiben.
 
-  Regel: Ein neuer Satz kommt nach 3 Tagen wieder, mit Kacheln oder nach einem Fehler schon nach 1 Tag
+  Regel: Ein neuer Satz kommt nach 1 Tag wieder
+    Neue Sätze beginnen mit Kacheln, deshalb zählt auch eine richtige Antwort als Antwort mit Kacheln.
 
     Szenariogrundriss: Neuen Satz beantworten
       Angenommen ein Satz wurde noch nie geübt
       Wenn ich ihn <wie> beantworte
-      Dann ist er in <neu> Tagen wieder fällig
+      Dann ist er in 1 Tag wieder fällig
 
       Beispiele:
-        | wie                 | neu |
-        | ohne Hilfe richtig  | 3   |
-        | mit Kacheln richtig | 1   |
-        | falsch              | 1   |
+        | wie                 |
+        | mit Kacheln richtig |
+        | falsch              |
+
+  Regel: Nur wenn ein neuer Satz ohne Kacheln richtig beantwortet wird, kommt er erst nach 3 Tagen wieder
+    Das ist die Ausnahme: Sie tritt nur ein, wenn sich die Kacheln nicht laden ließen.
+
+    Szenario: Neuen Satz ohne Kacheln beantworten
+      Angenommen ein Satz wurde noch nie geübt
+      Wenn ich ihn ohne Hilfe richtig beantworte
+      Dann ist er in 3 Tagen wieder fällig
 
   Regel: Eine frei getippte richtige Antwort verlängert den Abstand
 

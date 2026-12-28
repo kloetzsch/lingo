@@ -40,14 +40,14 @@ Funktionalität: Eigene Antwort anerkennen
         | mit Kacheln falsch | 7   |
 
     Szenario: Nach Mitternacht zählt der Tag der Antwort
-      Ein neuer Satz kommt nach 3 Tagen wieder. Einer davon ist beim Anerkennen schon vorbei.
+      Der neue Abstand ist 14 Tage. Einer davon ist beim Anerkennen schon vorbei.
 
       Angenommen in Deutschland ist es 23:59 Uhr
-      Und ein Satz wurde noch nie geübt
+      Und ein Satz ist heute nach 7 Tagen wieder fällig
       Wenn ich ihn falsch beantworte
       Und 2 Minuten vergehen
       Und ich meine Antwort anerkenne
-      Dann ist er in 2 Tagen wieder fällig
+      Dann ist er in 13 Tagen wieder fällig
 
   Regel: Bei einer Wiederholung in derselben Einheit ändert das Anerkennen die Fälligkeit nicht
 
@@ -68,6 +68,16 @@ Funktionalität: Eigene Antwort anerkennen
       Und ich das Anerkennen rückgängig mache
       Dann ist er in 1 Tag wieder fällig
       Und meine Antwort gilt künftig als falsch
+
+  @browser
+  Regel: Rückgängig machen lässt sich das Anerkennen nur bis zum Weitergehen
+
+    Szenario: Schon weitergegangen
+      Angenommen ich übe den Satz "Ich will Tee." mit der Lösung "Ik wil thee."
+      Wenn ich ihn falsch beantworte
+      Und ich meine Antwort anerkenne
+      Und ich weitergehe
+      Dann kann ich das Anerkennen nicht mehr rückgängig machen
 
   @browser
   Regel: Ein anerkannter Satz kommt in der Einheit nicht wieder, nach dem Rückgängigmachen schon

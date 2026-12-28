@@ -27,7 +27,7 @@ Funktionalität: Lektion importieren
         | Hat es geschmeckt?   | Heeft het gesmaakt? / Was het lekker? |
         | Die Rechnung, bitte. | De rekening, alstublieft.             |
 
-  Regel: Die Prüfung zeigt, was neu wäre, und speichert nichts
+  Regel: Die Prüfung zeigt Titel und Satzzahl, bei einer vorhandenen Lektion auch das Neue, und speichert nichts
 
     Szenario: Neue Lektion prüfen
       Wenn ich die Lektion "Im Restaurant" mit diesen Sätzen prüfe:
@@ -35,8 +35,8 @@ Funktionalität: Lektion importieren
         | Hat es geschmeckt?   | Heeft het gesmaakt?       |
         | Die Rechnung, bitte. | De rekening, alstublieft. |
       Dann zeigt die Prüfung:
-        | Titel         | Sätze | neue Sätze |
-        | Im Restaurant | 2     | 2          |
+        | Titel         | Sätze |
+        | Im Restaurant | 2     |
       Und es ist nichts gespeichert
 
     Szenario: Ergänzung einer vorhandenen Lektion prüfen
@@ -74,6 +74,17 @@ Funktionalität: Lektion importieren
       Angenommen ich habe das JSON einer Lektion ohne Fehler geprüft
       Wenn ich es ändere
       Dann kann ich es noch nicht importieren
+
+  @browser
+  Regel: Nach dem Import ist das Feld leer und die Lektion steht in der Liste
+
+    Szenario: Geprüfte Lektion importieren
+      Angenommen ich habe das JSON der Lektion "Im Restaurant" mit 2 Sätzen eingefügt
+      Wenn ich es prüfe
+      Und ich es importiere
+      Dann sehe ich "„Im Restaurant“ importiert"
+      Und das Feld für das JSON ist leer
+      Und die Lektion "Im Restaurant" steht in der Liste
 
   Regel: Fehler nennen die Ursache und die Nummer des Satzes
 

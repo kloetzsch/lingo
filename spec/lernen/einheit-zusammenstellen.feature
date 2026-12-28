@@ -30,7 +30,7 @@ Funktionalität: Einheit zusammenstellen
       Wenn ich eine Einheit der Lektion "Im Restaurant" beginne
       Dann enthält die Einheit genau die Sätze, die seit 6 bis 20 Tagen fällig sind
 
-  Regel: Neue Sätze einer Lektion kommen in der Reihenfolge des Imports dran
+  Regel: Neue Sätze einer Lektion werden in der Reihenfolge des Imports ausgewählt
 
     Szenario: Mehr neue Sätze als Platz
       Angenommen die Lektion "Im Restaurant" enthält 0 fällige, 20 neue und 0 noch nicht fällige Sätze

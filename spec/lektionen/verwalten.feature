@@ -3,7 +3,7 @@
 Funktionalität: Lektionen verwalten
   In der Verwaltung sehe ich, was in meinen Lektionen steht, und lösche, was ich nicht mehr üben will.
 
-  Regel: Jede Lektion zeigt ihre Satzzahl und aufgeklappt alle Sätze mit allen Übersetzungen
+  Regel: Jede Lektion zeigt die Zahl ihrer Sätze und der fälligen, aufgeklappt auch alle Sätze mit allen Übersetzungen
 
     Szenario: Lektion ansehen
       Angenommen die Lektion "Im Restaurant" enthält diese Sätze:

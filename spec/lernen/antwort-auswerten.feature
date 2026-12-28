@@ -41,7 +41,7 @@ Funktionalität: Antwort auswerten
       Beispiele:
         | Wort       | getippt    | Grund                           |
         | raam       | ram        | weniger als 5 Buchstaben        |
-        | restaurant | restuarnat | zwei Vertipper                  |
+        | restaurant | rastuarant | zwei Vertipper                  |
         | tafel      | tafle      | in den letzten 2 Buchstaben     |
         | foto's     | fotos      | Apostroph vor dem Endbuchstaben |
 

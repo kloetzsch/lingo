@@ -69,7 +69,8 @@ Funktionalität: Mit Wortkacheln antworten
       Wenn ich mir die Kacheln zeigen lasse
       Dann liegen dort die Wörter "drinken", "thee" und "wij"
 
-  Regel: Bis zu 4 falsche Kacheln verraten nicht, ob noch ein Wort fehlt
+  Regel: Dazu kommen 0 bis 4 falsche Wörter aus derselben Lektion, die in keiner Übersetzung des Satzes vorkommen
+    Ihre Zahl schwankt, damit die übrigen Kacheln nicht verraten, ob noch ein Wort fehlt.
 
     Szenario: Falsche Wörter stammen aus derselben Lektion
       Angenommen die Übersetzung ist "Ik wil thee."
@@ -146,6 +147,9 @@ Funktionalität: Mit Wortkacheln antworten
       Wenn ich ihn übe
       Dann beantworte ich ihn mit dem Textfeld
       Und dabei steht "Die Kacheln konnten nicht geladen werden."
+
+  @browser
+  Regel: Solange die Kacheln laden, erscheint kein Textfeld, damit nichts umspringt
 
     Szenario: Kacheln laden noch
       Angenommen der Satz "Ich will Tee." wurde noch nie geübt

@@ -3,7 +3,7 @@
 Funktionalität: Eine Einheit üben
   Ich übersetze Satz für Satz, sehe sofort das Ergebnis und wiederhole am Ende, was noch nicht saß.
 
-  Regel: Nach dem Prüfen stehen meine Antwort, das Ergebnis und jede Abweichung da
+  Regel: Nach dem Prüfen stehen meine Antwort, das Ergebnis und jede Abweichung da, bei einer falschen auch die Lösung
 
     Szenariogrundriss: Antwort mit Abweichung
       Angenommen ich übe den Satz "Ich hätte gern einen Tisch." mit der Lösung "Ik wil graag een tafel."
@@ -101,6 +101,8 @@ Funktionalität: Eine Einheit üben
       Dann sehe ich "1 von 2 im ersten Versuch richtig"
       Und unter "Diese Sätze kommen morgen wieder" steht nur "Ich will Tee."
 
+  Regel: Nach der Zusammenfassung lässt sich gleich eine neue Einheit beginnen
+
     Szenario: Gleich weiterüben
       Angenommen ich habe eine Einheit der Lektion "Im Restaurant" beendet
       Wenn ich „Noch eine Einheit“ wähle
@@ -142,7 +144,7 @@ Funktionalität: Eine Einheit üben
 
     Szenario: Seite mitten in der Einheit neu laden
       Angenommen ich übe eine Einheit mit 3 neuen Sätzen
-      Und ich habe den ersten Satz beantwortet
+      Und ich bin nach dem ersten Satz weitergegangen und sehe "2 / 3"
       Wenn ich die Seite neu lade
       Dann sehe ich "1 / 3"
       Und in der Übersicht sind nur noch 2 Sätze neu
