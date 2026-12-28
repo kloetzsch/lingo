@@ -63,7 +63,7 @@ Funktionalität: Lektionen verwalten
       Und ich habe die Lektion "Im Restaurant" in der Verwaltung aufgeklappt
       Und die Verbindung ist unterbrochen
       Wenn ich <Eintrag> lösche und die Rückfrage "<Rückfrage>" bestätige
-      Dann gibt es <Eintrag> noch
+      Dann zeigt die Liste <Eintrag> noch
       Und dabei steht "<Meldung>"
 
       Beispiele:

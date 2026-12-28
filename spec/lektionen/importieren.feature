@@ -215,16 +215,17 @@ Funktionalität: Lektion importieren
         | Deutsch       | Niederländisch |
         | Ich will Tee. | Ik wil thee.   |
 
-  Regel: Deutsche Sätze sind nur gleich, wenn sie Zeichen für Zeichen übereinstimmen
+  Regel: Deutsche Sätze sind nur gleich, wenn sie bis auf überzählige Leerzeichen Zeichen für Zeichen übereinstimmen
 
     Szenario: Fast gleiche Sätze
       Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
         | Deutsch       | Niederländisch |
         | Ich will Tee. | Ik wil thee.   |
       Wenn ich die Lektion "Im Restaurant" mit diesen Sätzen importiere:
-        | Deutsch       | Niederländisch |
-        | Ich will Tee  | Ik wil thee.   |
-        | ich will Tee. | Ik wil thee.   |
+        | Deutsch        | Niederländisch |
+        | Ich  will Tee. | Ik wil thee.   |
+        | Ich will Tee   | Ik wil thee.   |
+        | ich will Tee.  | Ik wil thee.   |
       Dann enthält die Lektion "Im Restaurant" diese Sätze:
         | Deutsch       | Niederländisch |
         | Ich will Tee. | Ik wil thee.   |

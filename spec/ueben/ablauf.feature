@@ -143,7 +143,7 @@ Funktionalität: Eine Einheit üben
   Regel: Lässt sich eine Einheit nicht laden, kann ich es erneut versuchen
 
     Szenario: Verbindung beim Laden der Einheit unterbrochen
-      Angenommen die Lektion "Im Restaurant" lässt sich wegen einer unterbrochenen Verbindung nicht üben
+      Angenommen die Einheit der Lektion "Im Restaurant" lässt sich nicht laden
       Wenn ich eine Einheit der Lektion "Im Restaurant" beginne
       Dann sehe ich "Die Einheit konnte nicht geladen werden."
 
