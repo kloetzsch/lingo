@@ -7,6 +7,9 @@ Angular 22 (Material) → ASP.NET Core 10 (REST) → PostgreSQL 18
 
 ## Architektur
 
+Den Aufbau von Lingo zeigen [Diagramme nach dem C4-Modell](docs/architektur/README.md). Hier geht es um den
+Vertrag zwischen Backend und Frontend.
+
 Grundsatz: **Die OpenAPI ist der Vertrag zwischen Backend und Frontend.**
 
 - Das Backend beschreibt seine REST-Schnittstelle selbst. Typisierte Ergebnisse und Metadaten stehen
@@ -38,8 +41,9 @@ Achtung: „Try it out“ in Swagger arbeitet mit den echten Lerndaten.
 ### Was die CI absichert
 
 Bei jedem Push und Pull Request prüft [GitHub Actions](.github/workflows/ci.yml): Das Backend lässt sich
-bauen, die eingecheckte `openapi.json` ist aktuell, Backend- und Frontend-Tests laufen, und die fertigen
-Container bestehen einen Durchlauf im Browser vom Import über das Üben bis zum Löschen.
+bauen, die eingecheckte `openapi.json` und die Architekturdiagramme sind aktuell, Backend- und
+Frontend-Tests laufen, und die fertigen Container bestehen einen Durchlauf im Browser vom Import über das
+Üben bis zum Löschen.
 
 Der Vertrag sichert die Form der Daten, nicht ihre fachliche Richtigkeit. Dafür sind die Backend-Tests da.
 
@@ -77,6 +81,10 @@ Ein erneuter Import mit gleichem Titel ergänzt neue Sätze und Übersetzungen. 
 Nach Änderungen an der REST-Schnittstelle die Kopie des Vertrags erneuern:
 
     ./dev openapi
+
+Nach Änderungen am Architekturmodell (`docs/architektur/**/*.dsl`) die Diagramme erneuern:
+
+    ./dev c4
 
 Nach Änderungen am Datenmodell eine Migration erzeugen:
 

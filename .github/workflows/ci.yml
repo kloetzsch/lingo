@@ -15,6 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Architekturdiagramme passen zum Modell
+        run: |
+          ./dev c4
+          git diff --exit-code docs/architektur || {
+            echo "::error::Die Diagramme sind veraltet. Bitte ./dev c4 ausführen und die Datei einchecken."
+            exit 1
+          }
+
       - name: Backend bauen und OpenAPI erzeugen
         run: ./dev openapi
 

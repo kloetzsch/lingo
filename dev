@@ -1,5 +1,5 @@
 #!/bin/sh
-# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test | ./dev openapi | ./dev e2e
+# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test | ./dev openapi | ./dev e2e | ./dev c4
 set -e
 cd "$(dirname "$0")"
 export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
@@ -9,6 +9,11 @@ mkdir -p .tools-home
 tool() {
   docker compose -f compose.tools.yaml run --rm $tty "$1" "$@"
 }
+
+structurizr() {
+  docker run --rm -u "$HOST_UID:$HOST_GID" "$@"
+}
+structurizr_image=structurizr/structurizr:2026.10.26
 
 case "$1" in
   dotnet | npm) tool "$@" ;;
@@ -26,5 +31,46 @@ case "$1" in
     $e2e build
     $e2e run --rm $tty playwright
     ;;
-  *) echo "Aufruf: ./dev dotnet|npm|openapi|e2e …" >&2; exit 2 ;;
+  c4)
+    # Aus dem Structurizr-Modell die Mermaid-Diagramme in docs/architektur/README.md erneuern.
+    doc=docs/architektur/README.md
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    for workspace in landschaft lingo; do
+      for command in validate "export -format mermaid -output /out"; do
+        # shellcheck disable=SC2086 # Die Optionen sollen getrennt ankommen.
+        structurizr -v "$PWD/docs/architektur:/work:ro" -v "$tmp:/out" "$structurizr_image" \
+          $command -workspace "/work/$workspace/workspace.dsl"
+      done
+    done
+    # Ersetzt alles zwischen <!-- c4:NAME --> und <!-- /c4 -->.
+    awk -v dir="$tmp" '
+      /^<!-- c4:.* -->$/ {
+        print
+        file = dir "/structurizr-" substr($2, 4) ".mmd"
+        print "```mermaid"
+        lines = 0
+        while ((getline line < file) > 0) { print line; lines++ }
+        if (!lines) { print "Diagramm fehlt: " $2 > "/dev/stderr"; exit 1 }
+        print "```"
+        skip = 1
+      }
+      /^<!-- \/c4 -->$/ { skip = 0 }
+      !skip
+    ' "$doc" > "$tmp/README.md"
+    cat "$tmp/README.md" > "$doc"
+    ;;
+  c4-ansehen)
+    # Die Diagramme im Browser ansehen; Port 8081, weil auf 8080 die App läuft.
+    workspace="${2:-lingo}"
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    trap 'exit 130' INT TERM
+    # Eine Kopie, weil Structurizr eigene Dateien neben dem Modell anlegt und es im Hauptordner erwartet.
+    cp docs/architektur/*.dsl "$tmp"
+    sed 's|!include \.\./|!include |' "docs/architektur/$workspace/workspace.dsl" > "$tmp/workspace.dsl"
+    echo "http://localhost:8081 (Beenden mit Strg+C)"
+    structurizr $([ -t 0 ] && echo -it) -p 127.0.0.1:8081:8080 -v "$tmp:/usr/local/structurizr" "$structurizr_image" local
+    ;;
+  *) echo "Aufruf: ./dev dotnet|npm|openapi|e2e|c4|c4-ansehen …" >&2; exit 2 ;;
 esac
