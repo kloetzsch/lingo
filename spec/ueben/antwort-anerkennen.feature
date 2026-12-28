@@ -97,3 +97,28 @@ Funktionalität: Eigene Antwort anerkennen
       Und ich weitergehe
       Dann sehe ich "Wiederholung, noch 1"
       Und der Satz "Ich will Tee." wird noch einmal abgefragt
+
+  @browser
+  Regel: Nach dem Anerkennen steht da, dass die Antwort als richtig gespeichert ist
+
+    Szenario: Bestätigung
+      Angenommen ich übe den Satz "Ich will Tee." mit der Lösung "Ik wil thee."
+      Wenn ich ihn falsch beantworte
+      Und ich meine Antwort anerkenne
+      Dann sehe ich "✓ Als richtig gespeichert"
+
+  @browser
+  Regel: Scheitert das Anerkennen oder Rückgängigmachen, bleibt das angezeigte Ergebnis stehen
+
+    Szenariogrundriss: Verbindung unterbrochen
+      Angenommen ich übe den Satz "Ich will Tee." mit der Lösung "Ik wil thee."
+      Und ich habe <bisher>
+      Und die Verbindung ist unterbrochen
+      Wenn ich <Schritt>
+      Dann sehe ich "<Meldung>"
+      Und dabei steht "<Ergebnis>"
+
+      Beispiele:
+        | bisher                                           | Schritt                         | Meldung                                      | Ergebnis                  |
+        | ihn falsch beantwortet                           | meine Antwort anerkenne         | Die Antwort konnte nicht gespeichert werden. | ✗ Noch nicht richtig      |
+        | ihn falsch beantwortet und die Antwort anerkannt | das Anerkennen rückgängig mache | Das konnte nicht rückgängig gemacht werden.  | ✓ Als richtig gespeichert |

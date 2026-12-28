@@ -13,6 +13,13 @@ Funktionalität: Übersicht der Lektionen
         | Auf Reisen    | 20    | 0      | 20  |
         | Im Restaurant | 40    | 12     | 5   |
 
+  Regel: Die Lektionen sind nach ihrem Titel sortiert
+
+    Szenario: Reihenfolge der Lektionen
+      Angenommen es gibt die Lektionen "Im Restaurant" und "Auf Reisen"
+      Wenn ich die Übersicht öffne
+      Dann stehen dort nacheinander "Auf Reisen" und "Im Restaurant"
+
   @browser
   Regel: Eine Einheit übt eine gewählte Lektion oder alle Lektionen
 
@@ -34,3 +41,11 @@ Funktionalität: Übersicht der Lektionen
       Wenn ich die Übersicht öffne
       Dann sehe ich "Noch keine Lektionen vorhanden."
       Und ich komme von dort zur Verwaltung
+
+  @browser
+  Regel: Lassen sich die Lektionen nicht laden, sagt das eine Meldung
+
+    Szenario: Fehler beim Laden der Übersicht
+      Angenommen die Lektionen lassen sich nicht laden
+      Wenn ich die Übersicht öffne
+      Dann sehe ich "Lektionen konnten nicht geladen werden."

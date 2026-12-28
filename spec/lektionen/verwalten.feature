@@ -53,3 +53,27 @@ Funktionalität: Lektionen verwalten
       Und ich habe ihn danach gelöscht
       Wenn ich seine Lektion noch einmal importiere
       Dann ist der Satz "Ich will Tee." wieder neu
+
+  Regel: Scheitert das Löschen, bleibt der Eintrag in der Liste stehen
+
+    Szenariogrundriss: Verbindung beim Löschen unterbrochen
+      Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
+        | Deutsch       | Niederländisch |
+        | Ich will Tee. | Ik wil thee.   |
+      Und ich habe die Lektion "Im Restaurant" in der Verwaltung aufgeklappt
+      Und die Verbindung ist unterbrochen
+      Wenn ich <Eintrag> lösche und die Rückfrage "<Rückfrage>" bestätige
+      Dann gibt es <Eintrag> noch
+      Und dabei steht "<Meldung>"
+
+      Beispiele:
+        | Eintrag                     | Rückfrage                                                   | Meldung                                   |
+        | den Satz "Ich will Tee."    | Diesen Satz mit seinem Lernstand löschen?                   | Der Satz konnte nicht gelöscht werden.    |
+        | die Lektion "Im Restaurant" | „Im Restaurant“ mit allen Sätzen und dem Lernstand löschen? | Die Lektion konnte nicht gelöscht werden. |
+
+  Regel: Lassen sich die Lektionen nicht laden, sagt das eine Meldung
+
+    Szenario: Fehler beim Laden der Verwaltung
+      Angenommen die Lektionen lassen sich nicht laden
+      Wenn ich die Verwaltung öffne
+      Dann sehe ich "Die Lektionen konnten nicht geladen werden."

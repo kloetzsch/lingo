@@ -32,6 +32,7 @@ Funktionalität: Antwort auswerten
         | verhaal    | verhal     | ein Buchstabe fehlt        |
         | tafel      | taffel     | ein Buchstabe zu viel      |
         | drinken    | drimken    | ein Buchstabe falsch       |
+        | e-mail     | email      | Bindestrich fehlt          |
 
     Szenariogrundriss: Kein verzeihlicher Vertipper
       Angenommen in der Übersetzung kommt das Wort "<Wort>" vor

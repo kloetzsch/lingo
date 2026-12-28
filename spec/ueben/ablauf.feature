@@ -45,6 +45,14 @@ Funktionalität: Eine Einheit üben
       Wenn ich Enter drücke
       Dann sehe ich den nächsten Satz
 
+  Regel: Gedrückt gehaltenes Enter überspringt das Ergebnis nicht
+
+    Szenario: Enter zu lange gedrückt
+      Angenommen ich übe den Satz "Ich will Tee." mit der Lösung "Ik wil thee."
+      Und ich habe "Ik wil thee." getippt
+      Wenn ich Enter gedrückt halte
+      Dann sehe ich "✓ Richtig"
+
   Regel: Ohne ein Wort lässt sich nicht prüfen
 
     Szenariogrundriss: Eingabe ohne Wort
@@ -131,6 +139,18 @@ Funktionalität: Eine Einheit üben
       Und meine Antwort "Ik wil thee." kam wegen einer unterbrochenen Verbindung nicht an
       Wenn die Verbindung wieder steht und ich die Antwort noch einmal sende
       Dann sehe ich "✓ Richtig"
+
+  Regel: Lässt sich eine Einheit nicht laden, kann ich es erneut versuchen
+
+    Szenario: Verbindung beim Laden der Einheit unterbrochen
+      Angenommen die Lektion "Im Restaurant" lässt sich wegen einer unterbrochenen Verbindung nicht üben
+      Wenn ich eine Einheit der Lektion "Im Restaurant" beginne
+      Dann sehe ich "Die Einheit konnte nicht geladen werden."
+
+    Szenario: Einheit noch einmal laden
+      Angenommen eine Einheit der Lektion "Im Restaurant" konnte nicht geladen werden
+      Wenn die Verbindung wieder steht und ich „Erneut versuchen“ wähle
+      Dann beginnt eine neue Einheit der Lektion "Im Restaurant"
 
   Regel: Gibt es nichts zu üben, führt die Einheit zur Verwaltung
 

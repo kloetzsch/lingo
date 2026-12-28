@@ -30,6 +30,10 @@ Funktionalität: Prompt für Claude kopieren
         | nicht immer dasselbe Muster | Höchstens ein Drittel der Sätze folgt dem Muster Hauptsatz + Nebensatz.                        |
         | Nutzen kurzer Sätze         | feste Wendungen oder trennbare Verben                                                          |
         | alle Übersetzungen          | alle natürlichen niederländischen Übersetzungen, die üblichste zuerst                          |
+        | jeder Satz nur einmal       | Jeder Satz kommt nur einmal vor.                                                               |
+        | Spielraum beim Übersetzen   | Berücksichtige andere Wortstellungen, Synonyme und je/jij, we/wij, ze/zij.                     |
+        | eindeutige deutsche Sätze   | Der deutsche Satz muss eindeutig sein, zum Beispiel bei du/Sie.                                |
+        | eigene Sätze                | Das Beispiel unten zeigt nur Format und Abwechslung. Übernimm seine Sätze nicht.               |
         | nur JSON                    | Antworte nur mit JSON in genau diesem Format                                                   |
 
   Regel: Das Beispiel im Prompt ist selbst eine gültige, abwechslungsreiche Lektion
