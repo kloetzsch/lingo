@@ -2,6 +2,8 @@
 
 Stand: 2026-12-28. Status: vom Nutzer freigegeben.
 
+Das gültige Verhalten steht in [`/spec`](../../../spec). Dieser Entwurf zeigt nur noch den Verlauf.
+
 Ergänzt das [Design des Satztrainings](2026-12-27-satztraining-design.md) und ersetzt dort die Bedienung der Wortkacheln und die Beschreibung der Prompt-Vorlage.
 
 Mit **[Festlegung]** markierte Punkte hat Claude vorgeschlagen oder ergänzt. Sie dürfen korrigiert werden.

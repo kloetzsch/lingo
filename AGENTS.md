@@ -2,6 +2,40 @@
 
 Überblick, Befehle und der Weg für Änderungen an der REST-Schnittstelle stehen in der [README](README.md).
 
+## Spezifikation (Gherkin)
+
+Was die App tut, steht in [`spec/`](spec). Jede Arbeit an ihrem Verhalten beginnt dort. Der Nutzer arbeitet an der
+Spezifikation, das Programmieren übernimmt weitgehend die KI.
+
+1. `spec/` ist maßgeblich für das Verhalten der App.
+2. Änderungen am Verhalten beginnen in `spec/`. Neue oder geänderte Szenarien gibt der Nutzer frei, erst dann
+   entsteht Code.
+3. Brainstorming ergibt zuerst geänderte Szenarien in `spec/`. Ein Entwurf in `docs/superpowers/specs` entsteht nur
+   zusätzlich, wenn technische Entscheidungen festzuhalten sind.
+4. Freigegebene Szenarien nie von sich aus ändern, auch nicht, damit ein Test grün wird. Passt eines nicht zum Code
+   oder ist es unklar, nachfragen.
+5. Schritte im Testcode prüfen genau das, was im Szenario steht.
+6. Spezifikation und Code kommen gemeinsam nach `main`.
+
+### Szenarien schreiben
+
+- Auf Deutsch, aus Sicht des Lernenden. Jede Datei beginnt mit `# language: de` und erklärt unter `Funktionalität`
+  in ein bis zwei Sätzen ihren Zweck.
+- Szenarien stehen unter einer `Regel`, gleichartige Fälle sind ein `Szenariogrundriss`.
+- Keine IDs, Stufen, Klickfolgen oder JSON-Felder (außer beim Importformat): statt „Stufe 3“ steht „in 7 Tagen wieder
+  fällig“. Beschriftungen von Knöpfen nur, wenn es auf sie ankommt.
+- `@browser` ist das einzige erlaubte Tag. Es steht nur, wo es auf die Oberfläche ankommt. Alles andere prüft das
+  Backend.
+
+### Schritte umsetzen
+
+- Szenarien ohne `@browser`: `backend.tests/Spec/`. Szenarien mit `@browser`: `e2e/steps/`.
+- Ein Schritt prüft seinen Satz, nicht mehr und nicht weniger. Meldungen vergleicht er vollständig.
+- Dass etwas nicht passiert oder nicht zu sehen ist, prüft er erst, wenn die Seite reagiert hat.
+
+Die Tests außerhalb von `spec/` bleiben für technisches Verhalten und für das, was kein Szenario beschreibt.
+Ausführen: siehe [README](README.md#spezifikation).
+
 ## Architekturdokumentation (C4)
 
 Das Modell liegt in `docs/architektur/**/*.dsl`, die Erklärungen in

@@ -2,6 +2,8 @@
 
 Stand: 2026-12-27. Status: vom Nutzer freigegeben.
 
+Das gültige Verhalten steht in [`/spec`](../../../spec). Dieser Entwurf zeigt nur noch den Verlauf.
+
 Mit **[Festlegung]** markierte Punkte hat Claude entschieden, nicht der Nutzer. Sie dürfen korrigiert werden.
 
 ## Absicht
