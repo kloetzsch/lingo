@@ -7,7 +7,7 @@ namespace Lingo.Api.Tests;
 [Binding]
 public class LearningSteps(App app, Exercise exercise)
 {
-    private const string Lesson = "Lernen";
+    public const string Lesson = "Lernen";
     private const string Solution = "Ik wil thee.";
     private const string WrongAnswer = "Ik wil koffie.";
 
@@ -129,7 +129,18 @@ public class LearningSteps(App app, Exercise exercise)
         Assert.Equal(app.Today.AddDays(days), await app.DueOn(Exercise.Source));
 
     [Then("ist er heute fällig")]
-    public Task ThenDueToday() => ThenDueIn(0);
+    public async Task ThenDueToday()
+    {
+        await ThenDueIn(0);
+        // Auch sichtbar: Die Übersicht zählt ihn als fällig …
+        var lesson = Assert.Single(await app.Lessons());
+        Assert.Equal(1, lesson.DueCount);
+        // … und die Einheit zieht ihn neuen Sätzen vor. Ohne die Fälligkeit füllen diese die ganze Einheit.
+        await app.Import(Lesson,
+            [.. Enumerable.Range(1, UnitComposer.Size).Select(i => ($"Neu {i}", new[] { "zin" }))]);
+        var unit = await app.Http.GetFromJsonAsync<Unit>($"/api/units?lessonId={lesson.Id}");
+        Assert.Contains(unit!.Sentences, sentence => sentence.Id == exercise.SentenceId);
+    }
 
     [Then("meine Antwort gilt künftig als richtig")]
     public async Task ThenAnswerCounts() => Assert.True(await AnswerAgain());

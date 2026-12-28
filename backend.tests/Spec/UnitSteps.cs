@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Reqnroll;
 
 namespace Lingo.Api.Tests;
@@ -121,7 +122,13 @@ public class UnitSteps(App app, Exercise exercise)
     public void ThenFirstChosen(int count) => AssertUnit(prepared.Take(count));
 
     [Then("wechselt die Reihenfolge der Sätze")]
-    public void ThenOrderChanges() => AssertVaries(units.Select(unit => unit.Select(s => s.Source)));
+    public void ThenOrderChanges()
+    {
+        // Nur die Reihenfolge darf wechseln, nicht die Sätze.
+        var first = units[0].Select(s => s.Source).Order().ToList();
+        Assert.All(units, unit => Assert.Equal(first, unit.Select(s => s.Source).Order()));
+        AssertVaries(units.Select(unit => unit.Select(s => s.Source)));
+    }
 
     [Then("wechselt die Auswahl der Sätze")]
     public void ThenSelectionChanges() => AssertVaries(units.Select(unit => unit.Select(s => s.Source).Order()));
@@ -134,10 +141,16 @@ public class UnitSteps(App app, Exercise exercise)
         AssertTiles(first, second, third, fourth, fifth);
 
     [Then("schwankt die Zahl der falschen Wörter zwischen {int} und {int}")]
-    public void ThenWrongTilesVary(int min, int max)
+    public async Task ThenWrongTilesVary(int min, int max)
     {
         // Alle Kacheln, die nicht zur Hauptlösung gehören, sind falsche.
-        var solution = exercise.Translations[0].Split(' ').Select(word => word.Trim('.', '!', '?', ',')).ToList();
+        var solution = Words(exercise.Translations[0]);
+        var allowed = exercise.Translations.SelectMany(Words).ToList();
+        var lesson = Assert.Single(await app.Lessons(), l => l.Title == LearningSteps.Lesson);
+        var lessonWords = (await app.Sentences(lesson.Title))
+            .SelectMany(sentence => sentence.Variants)
+            .SelectMany(Words)
+            .ToList();
         var counts = tiles.Select(shown =>
         {
             var rest = shown.ToList();
@@ -147,8 +160,13 @@ public class UnitSteps(App app, Exercise exercise)
                 Assert.True(index >= 0, $"„{word}“ fehlt in den Kacheln.");
                 rest.RemoveAt(index);
             }
+            Assert.All(rest, tile =>
+            {
+                Assert.DoesNotContain(tile, allowed, StringComparer.OrdinalIgnoreCase);
+                Assert.Contains(tile, lessonWords, StringComparer.OrdinalIgnoreCase);
+            });
             return rest.Count;
-        });
+        }).ToList();
         Assert.Equal(Enumerable.Range(min, max - min + 1), counts.Distinct().Order());
     }
 
@@ -159,6 +177,10 @@ public class UnitSteps(App app, Exercise exercise)
         Assert.All(tiles, shown => Assert.DoesNotContain(word, shown, StringComparer.OrdinalIgnoreCase));
     }
 
+    // Die Wörter der Beispielsätze: an Leerzeichen getrennt, ohne Satzzeichen.
+    private static IEnumerable<string> Words(string translation) =>
+        translation.Split(' ').Select(word => word.Trim('.', '!', '?', ','));
+
     private async Task Prepare(string title, int?[] dueIn)
     {
         var sentences = dueIn.Select((days, i) => new Prepared(title, $"{title} {i + 1}", days)).ToList();
@@ -167,8 +189,27 @@ public class UnitSteps(App app, Exercise exercise)
         {
             await app.SetProgress(sentence.Source, 1, app.Today.AddDays(sentence.DueIn!.Value));
         }
-        prepared.AddRange(sentences);
+        prepared.AddRange(await ReverseNew(sentences));
     }
+
+    // Sonst liefe die Reihenfolge des Imports mit den IDs, und die Datenbank lieferte sie auch ohne
+    // Sortierung richtig. Liefert die Sätze in der Reihenfolge des Imports.
+    private Task<List<Prepared>> ReverseNew(List<Prepared> sentences) => app.Db(async db =>
+    {
+        var sources = sentences.Select(s => s.Source).ToList();
+        var stored = await db.Sentences.Where(s => sources.Contains(s.Source)).ToListAsync();
+        var fresh = stored
+            .Where(s => sentences.Single(p => p.Source == s.Source).Kind == Kind.New)
+            .OrderBy(s => s.Id)
+            .ToList();
+        var positions = fresh.Select(s => s.Position).Order().Reverse().ToList();
+        for (var i = 0; i < fresh.Count; i++)
+        {
+            fresh[i].Position = positions[i];
+        }
+        await db.SaveChangesAsync();
+        return stored.OrderBy(s => s.Position).Select(s => sentences.Single(p => p.Source == s.Source)).ToList();
+    });
 
     private async Task Start(string query) => units.Add(
         [.. (await app.Http.GetFromJsonAsync<Unit>("/api/units" + query))!.Sentences]);
