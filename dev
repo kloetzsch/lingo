@@ -1,5 +1,5 @@
 #!/bin/sh
-# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test | ./dev openapi
+# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test | ./dev openapi | ./dev e2e
 set -e
 cd "$(dirname "$0")"
 export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
@@ -17,5 +17,14 @@ case "$1" in
     tool dotnet build backend
     cp backend/obj/openapi/openapi.json openapi.json
     ;;
-  *) echo "Aufruf: ./dev dotnet|npm|openapi …" >&2; exit 2 ;;
+  e2e)
+    # Die fertigen Container im Browser prüfen, getrennt von der echten App und ihren Daten.
+    e2e="docker compose -p lingo-e2e -f compose.yaml -f compose.e2e.yaml"
+    trap '$e2e down -v' EXIT
+    trap 'exit 130' INT TERM
+    $e2e down -v # Reste eines abgebrochenen Laufs
+    $e2e build
+    $e2e run --rm $tty playwright
+    ;;
+  *) echo "Aufruf: ./dev dotnet|npm|openapi|e2e …" >&2; exit 2 ;;
 esac

@@ -1,0 +1,28 @@
+# Ergänzt compose.yaml für den Gesamttest, Aufruf über ./dev e2e.
+# Eigener Projektname, eigene Datenbank und keine Ports: Die echte App läuft ungestört weiter.
+services:
+  db:
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 1s
+      retries: 30
+
+  playwright:
+    # Die Version muss zu @playwright/test in e2e/package.json passen.
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    user: "${HOST_UID}:${HOST_GID}"
+    working_dir: /work
+    volumes: ["./e2e:/work"]
+    environment:
+      HOME: /tmp
+      CI: ${CI:-}
+    # Die App über localhost aufrufen: Nur dort gibt es ohne HTTPS crypto.randomUUID.
+    network_mode: service:frontend
+    depends_on:
+      frontend:
+        condition: service_healthy
+    command: sh -c "npm ci && npx playwright test"
