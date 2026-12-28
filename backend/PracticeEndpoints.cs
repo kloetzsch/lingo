@@ -1,13 +1,21 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace Lingo.Api;
 
+/// <param name="Title"><c>null</c> bei einer zufälligen Einheit.</param>
+public record Unit(string? Title, List<UnitSentence> Sentences);
+
+/// <param name="IsNew">Noch nie geübt.</param>
+public record UnitSentence(int Id, string Source, bool IsNew);
+
 public static class PracticeEndpoints
 {
+    public const string Tag = "Practice";
+
     public static void MapPractice(this IEndpointRouteBuilder routes)
     {
-        // Ohne lessonId: zufällige Einheit aus allen Lektionen.
-        routes.MapGet("/api/units", async Task<IResult> (
+        routes.MapGet("/api/units", async Task<Results<Ok<Unit>, NotFound>> (
             int? lessonId, LingoDbContext db, LocalCalendar calendar) =>
         {
             var title = await db.Lessons
@@ -34,19 +42,16 @@ public static class PracticeEndpoints
                 calendar.Today,
                 shuffleNew: lessonId is null,
                 Random.Shared);
-            return TypedResults.Ok(new
-            {
-                Title = title,
-                Sentences = unit.Select(id => new
-                {
-                    Id = id,
-                    sentences[id].Source,
-                    IsNew = sentences[id].DueOn is null,
-                }),
-            });
-        });
+            return TypedResults.Ok(new Unit(
+                title,
+                unit.Select(id => new UnitSentence(id, sentences[id].Source, sentences[id].DueOn is null)).ToList()));
+        })
+            .WithTags(Tag)
+            .WithName("getUnit")
+            .WithSummary("Stellt eine Übungseinheit zusammen; ohne lessonId zufällig aus allen Lektionen");
 
-        routes.MapGet("/api/sentences/{id:int}/tiles", async Task<IResult> (int id, LingoDbContext db) =>
+        routes.MapGet("/api/sentences/{id:int}/tiles", async Task<Results<Ok<string[]>, NotFound>> (
+            int id, LingoDbContext db) =>
         {
             var lesson = await db.Lessons
                 .AsNoTracking()
@@ -58,6 +63,9 @@ public static class PracticeEndpoints
                 ? TypedResults.NotFound()
                 : TypedResults.Ok(UnitComposer.Tiles(
                     lesson.Sentences.Single(sentence => sentence.Id == id), lesson.Sentences, Random.Shared));
-        });
+        })
+            .WithTags(Tag)
+            .WithName("getTiles")
+            .WithSummary("Wortkacheln zu einem Satz, darunter einige falsche");
     }
 }

@@ -5,10 +5,14 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddContract();
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
+    // Sonst wären Zahlen auch als Text erlaubt und stünden so in der OpenAPI.
+    options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+});
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(services => new LocalCalendar(
     services.GetRequiredService<TimeProvider>(),
@@ -21,16 +25,13 @@ var app = builder.Build();
 
 // Ausstehende Migrationen beim Start einspielen. Bequem bei einer einzelnen
 // Backend-Instanz; bei mehreren besser als eigenen Deployment-Schritt ausführen.
-using (var scope = app.Services.CreateScope())
+if (!OpenApi.IsGenerating)
 {
+    using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<LingoDbContext>().Database.MigrateAsync();
 }
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
+app.MapContract();
 app.MapHealthChecks("/api/health");
 app.MapLessons();
 app.MapPractice();

@@ -1,12 +1,21 @@
 #!/bin/sh
-# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test
+# Werkzeuge im Container: ./dev dotnet test backend.tests | ./dev npm test | ./dev openapi
 set -e
 cd "$(dirname "$0")"
-case "$1" in
-  dotnet | npm) ;;
-  *) echo "Aufruf: ./dev dotnet|npm …" >&2; exit 2 ;;
-esac
 export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
 mkdir -p .tools-home
 [ -t 0 ] && tty="" || tty="-T"
-exec docker compose -f compose.tools.yaml run --rm $tty "$1" "$@"
+
+tool() {
+  docker compose -f compose.tools.yaml run --rm $tty "$1" "$@"
+}
+
+case "$1" in
+  dotnet | npm) tool "$@" ;;
+  openapi)
+    # Die Kopie im Projektordner erneuern; erzeugt wird sie bei jedem Build des Backends.
+    tool dotnet build backend
+    cp backend/obj/openapi/openapi.json openapi.json
+    ;;
+  *) echo "Aufruf: ./dev dotnet|npm|openapi …" >&2; exit 2 ;;
+esac

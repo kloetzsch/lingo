@@ -1,0 +1,628 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Lingo API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/sentences/{id}": {
+      "delete": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Löscht einen Satz mit seinem Lernstand",
+        "operationId": "deleteSentence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/units": {
+      "get": {
+        "tags": [
+          "Practice"
+        ],
+        "summary": "Stellt eine Übungseinheit zusammen; ohne lessonId zufällig aus allen Lektionen",
+        "operationId": "getUnit",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/sentences/{id}/tiles": {
+      "get": {
+        "tags": [
+          "Practice"
+        ],
+        "summary": "Wortkacheln zu einem Satz, darunter einige falsche",
+        "operationId": "getTiles",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/lessons": {
+      "get": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Alle Lektionen mit der Zahl fälliger und neuer Sätze",
+        "operationId": "listLessons",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{id}/sentences": {
+      "get": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Sätze einer Lektion mit allen Übersetzungen",
+        "operationId": "getLessonSentences",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonSentence"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/lessons/preview": {
+      "post": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Prüft das JSON einer Lektion und zeigt, was der Import ändern würde",
+        "operationId": "previewImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/import": {
+      "post": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Legt eine Lektion an oder ergänzt eine vorhandene; bei Fehlern im JSON bleibt alles unverändert",
+        "operationId": "importLesson",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{id}": {
+      "delete": {
+        "tags": [
+          "Lessons"
+        ],
+        "summary": "Löscht eine Lektion mit allen Sätzen und dem Lernstand",
+        "operationId": "deleteLesson",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/attempts": {
+      "post": {
+        "tags": [
+          "Practice"
+        ],
+        "summary": "Wertet eine Antwort; dieselbe Id zählt nur einmal",
+        "operationId": "submitAttempt",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttemptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttemptResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/api/attempts/{id}/accept": {
+      "post": {
+        "tags": [
+          "Practice"
+        ],
+        "summary": "„Meine Antwort war auch richtig“: speichert die Antwort als Übersetzung",
+        "operationId": "acceptAttempt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Practice"
+        ],
+        "summary": "Nimmt „Meine Antwort war auch richtig“ zurück",
+        "operationId": "undoAcceptAttempt",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AttemptRequest": {
+        "required": [
+          "id",
+          "sentenceId",
+          "answer",
+          "usedTiles",
+          "isRepeat"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Vom Client vergeben; dieselbe Id zählt nur einmal.",
+            "format": "uuid"
+          },
+          "sentenceId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "answer": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`null` heißt „Weiß ich nicht“."
+          },
+          "usedTiles": {
+            "type": "boolean"
+          },
+          "isRepeat": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AttemptResult": {
+        "required": [
+          "correct",
+          "solution",
+          "diff"
+        ],
+        "type": "object",
+        "properties": {
+          "correct": {
+            "type": "boolean"
+          },
+          "solution": {
+            "type": "string"
+          },
+          "diff": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiffPart"
+            }
+          }
+        }
+      },
+      "DiffKind": {
+        "enum": [
+          "equal",
+          "typo",
+          "wrong",
+          "missing",
+          "extra"
+        ]
+      },
+      "DiffPart": {
+        "required": [
+          "kind",
+          "expected",
+          "given"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DiffKind"
+          },
+          "expected": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "given": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ImportReport": {
+        "required": [
+          "title",
+          "isNew",
+          "sentenceCount",
+          "newSentences",
+          "newVariants",
+          "errors",
+          "warnings"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isNew": {
+            "type": "boolean"
+          },
+          "sentenceCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newSentences": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newVariants": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ImportRequest": {
+        "required": [
+          "json"
+        ],
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "LessonSentence": {
+        "required": [
+          "id",
+          "source",
+          "variants"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "LessonSummary": {
+        "required": [
+          "id",
+          "title",
+          "sentenceCount",
+          "dueCount",
+          "newCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sentenceCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "Unit": {
+        "required": [
+          "title",
+          "sentences"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "`null` bei einer zufälligen Einheit."
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnitSentence"
+            }
+          }
+        }
+      },
+      "UnitSentence": {
+        "required": [
+          "id",
+          "source",
+          "isNew"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "Noch nie geübt."
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Lessons"
+    },
+    {
+      "name": "Practice"
+    }
+  ]
+}

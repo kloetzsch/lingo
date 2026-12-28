@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
 namespace Lingo.Api;
@@ -12,9 +13,9 @@ public static class AttemptEndpoints
 {
     public static void MapAttempts(this IEndpointRouteBuilder routes)
     {
-        var attempts = routes.MapGroup("/api/attempts");
+        var attempts = routes.MapGroup("/api/attempts").WithTags(PracticeEndpoints.Tag);
 
-        attempts.MapPost("/", async Task<IResult> (
+        attempts.MapPost("/", async Task<Results<Ok<AttemptResult>, BadRequest, NotFound, Conflict>> (
             AttemptRequest request, LingoDbContext db, LocalCalendar calendar, TimeProvider time) =>
         {
             var answer = request.Answer is null ? null : LessonImport.Clean(request.Answer);
@@ -57,10 +58,11 @@ public static class AttemptEndpoints
             UpdateProgress(sentence, attempt, calendar);
             await db.SaveChangesAsync();
             return TypedResults.Ok(result);
-        });
+        })
+            .WithName("submitAttempt")
+            .WithSummary("Wertet eine Antwort; dieselbe Id zählt nur einmal");
 
-        // „Meine Antwort war auch richtig“
-        attempts.MapPost("/{id:guid}/accept", async Task<IResult> (
+        attempts.MapPost("/{id:guid}/accept", async Task<Results<NoContent, BadRequest, NotFound>> (
             Guid id, LingoDbContext db, LocalCalendar calendar) =>
         {
             var attempt = await db.Attempts.FindAsync(id);
@@ -88,9 +90,11 @@ public static class AttemptEndpoints
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
             return TypedResults.NoContent();
-        });
+        })
+            .WithName("acceptAttempt")
+            .WithSummary("„Meine Antwort war auch richtig“: speichert die Antwort als Übersetzung");
 
-        attempts.MapDelete("/{id:guid}/accept", async Task<IResult> (
+        attempts.MapDelete("/{id:guid}/accept", async Task<Results<NoContent, NotFound>> (
             Guid id, LingoDbContext db, LocalCalendar calendar) =>
         {
             var attempt = await db.Attempts.FindAsync(id);
@@ -110,7 +114,9 @@ public static class AttemptEndpoints
             UpdateProgress(sentence, attempt, calendar);
             await db.SaveChangesAsync();
             return TypedResults.NoContent();
-        });
+        })
+            .WithName("undoAcceptAttempt")
+            .WithSummary("Nimmt „Meine Antwort war auch richtig“ zurück");
     }
 
     private static Task<Sentence?> LoadSentence(LingoDbContext db, int id) =>
