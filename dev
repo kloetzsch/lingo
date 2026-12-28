@@ -15,6 +15,31 @@ structurizr() {
 }
 structurizr_image=structurizr/structurizr:2026.10.26
 
+# Jeder Baustein im Code muss mit seinem Namen als Technik einer Component im C4-Modell stehen.
+check_components() {
+  model=docs/architektur/lingo/workspace.dsl
+  {
+    # Ausnahmen: Startcode und Datenmodell sind keine Bausteine.
+    find backend -name '*.cs' \
+      ! -path '*/bin/*' ! -path '*/obj/*' ! -path '*/Migrations/*' \
+      ! -name Program.cs ! -name Entities.cs |
+      sed 's|.*/||; s|\.cs$||'
+    # Ausnahmen: Tests, Konfiguration und der generierte API-Client.
+    find frontend/src/app -name '*.ts' \
+      ! -path 'frontend/src/app/api/*' \
+      ! -name '*.spec.ts' ! -name app.config.ts ! -name app.routes.ts \
+      -exec sed -nE 's/^export (abstract )?(class|const|function) ([A-Za-z0-9_]+).*/\3/p' {} +
+  } | sort -u | {
+    missing=0
+    while read -r name; do
+      grep -qE "= component .*\"$name[\",]" "$model" && continue
+      echo "Fehlt im C4-Modell ($model): $name" >&2
+      missing=1
+    done
+    return $missing
+  }
+}
+
 case "$1" in
   dotnet | npm) tool "$@" ;;
   openapi)
@@ -33,6 +58,7 @@ case "$1" in
     ;;
   c4)
     # Aus dem Structurizr-Modell die Mermaid-Diagramme in docs/architektur/README.md erneuern.
+    check_components || { echo "Bitte ergänzen, siehe AGENTS.md." >&2; exit 1; }
     doc=docs/architektur/README.md
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT

@@ -531,12 +531,15 @@ oder mehrere für die Landschaft.
 
 C4 beschreibt den Aufbau. Nicht enthalten sind die Gründe für Entscheidungen (dafür eignen sich kurze
 Entscheidungsprotokolle, „ADRs“), Geschäftsprozesse, Datenmodelle und Qualitätsziele. Es zeigt auch nur, was
-jemand eingetragen hat. Ob das Modell stimmt, prüft niemand automatisch.
+jemand eingetragen hat. Bei Lingo meldet `./dev c4` zwar Bausteine, die im Modell fehlen. Ob Beziehungen und
+Beschreibungen stimmen, prüft aber niemand automatisch.
 
 ## Diagramme ändern
 
+Wann eine Anpassung nötig ist, steht in der [AGENTS.md](../../AGENTS.md).
+
 1. Das Modell in den `.dsl`-Dateien ändern, nicht die Mermaid-Blöcke in dieser Datei. Die werden überschrieben.
-2. `./dev c4` prüft das Modell und erneuert die Diagramme hier.
+2. `./dev c4` prüft das Modell, meldet fehlende Bausteine und erneuert die Diagramme hier.
 3. Modell und Dokumentation zusammen einchecken.
 
 `./dev c4-ansehen lingo` oder `./dev c4-ansehen landschaft` zeigt die Diagramme unter http://localhost:8081 in

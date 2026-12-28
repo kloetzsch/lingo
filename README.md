@@ -8,7 +8,7 @@ Angular 22 (Material) → ASP.NET Core 10 (REST) → PostgreSQL 18
 ## Architektur
 
 Den Aufbau von Lingo zeigen [Diagramme nach dem C4-Modell](docs/architektur/README.md). Hier geht es um den
-Vertrag zwischen Backend und Frontend.
+Vertrag zwischen Backend und Frontend. Wann die Diagramme anzupassen sind, steht in der [AGENTS.md](AGENTS.md).
 
 Grundsatz: **Die OpenAPI ist der Vertrag zwischen Backend und Frontend.**
 

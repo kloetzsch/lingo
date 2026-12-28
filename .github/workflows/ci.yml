@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Architekturdiagramme passen zum Modell
+      - name: Architekturmodell ist vollständig, Diagramme sind aktuell
         run: |
           ./dev c4
           git diff --exit-code docs/architektur || {
