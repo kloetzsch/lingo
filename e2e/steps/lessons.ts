@@ -1,10 +1,9 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { Given, Then, When } from './fixtures';
+import { button, Given, lessonLink, Then, When } from './fixtures';
 
 const LESSONS = /\/api\/lessons$/;
 
 const jsonField = (page: Page) => page.getByLabel('JSON');
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const titles = (page: Page) => page.locator('mat-panel-title');
 const panel = (page: Page, title: string) =>
   page.locator('mat-expansion-panel').filter({ has: page.getByText(title, { exact: true }) });
@@ -78,6 +77,7 @@ async function copyPrompt(page: Page): Promise<string> {
   // Die Zwischenablage kann noch den Prompt eines früheren Szenarios enthalten.
   await page.evaluate(() => navigator.clipboard.writeText(''));
   await button(page, 'Prompt kopieren').click();
+  await expect.poll(() => clipboard(page), 'Zwischenablage').not.toBe('');
   return clipboard(page);
 }
 
@@ -359,9 +359,7 @@ Then('zeigt die Liste die Lektion {string} noch', async ({ page }, title: string
 
 Then('ist der Satz {string} wieder neu', async ({ page, state }, sentence: string) => {
   await page.goto('/');
-  const lesson = page
-    .getByRole('link')
-    .filter({ has: page.getByText(state.lesson, { exact: true }) });
+  const lesson = lessonLink(page, state.lesson);
   await expect(lesson).toContainText(/\b1 Sätze · 0 fällig ·\s+1 neu/);
   await lesson.click();
   await expect(page.locator('.source')).toHaveText(sentence);

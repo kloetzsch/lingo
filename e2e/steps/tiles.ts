@@ -1,10 +1,9 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { Given, Then, When } from './fixtures';
+import { button, Given, textField, Then, When } from './fixtures';
 import { openUnit, solutionOf } from './practice';
 
 const TILES = /\/api\/sentences\/\d+\/tiles$/;
 
-const textField = (page: Page) => page.getByLabel('Auf Niederländisch');
 const pool = (page: Page) => page.locator('.pool');
 /** Die noch liegenden Kacheln; angetippte sind unsichtbar und zählen nicht. */
 const poolTiles = (page: Page) => pool(page).getByRole('button');
@@ -84,12 +83,12 @@ When('ich ihn übe', async ({ page, state }) => {
 });
 
 When('ich mir die Kacheln zeigen lasse', async ({ page }) => {
-  await page.getByRole('button', { name: 'Kacheln zeigen', exact: true }).click();
+  await button(page, 'Kacheln zeigen').click();
   await expect(pool(page)).toBeVisible();
 });
 
 When('ich zum Tippen wechsle', async ({ page }) => {
-  await page.getByRole('button', { name: 'Selbst tippen', exact: true }).click();
+  await button(page, 'Selbst tippen').click();
   await expect(pool(page)).toBeHidden();
 });
 
@@ -138,6 +137,8 @@ Then('beantworte ich ihn mit Kacheln', async ({ page }) => {
 });
 
 Then('beantworte ich ihn mit dem Textfeld', async ({ page }) => {
+  // Solange Kacheln laden, ist der Knopf gesperrt; erst danach steht fest, dass das Textfeld bleibt.
+  await expect(button(page, 'Kacheln zeigen')).toBeEnabled();
   await expect(textField(page)).toBeEditable();
   await expect(pool(page)).toHaveCount(0);
 });

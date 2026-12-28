@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { Given, Then, When } from './fixtures';
+import { button, Given, lessonLink, textField, Then, When } from './fixtures';
 
 /** Lösungen der Sätze, die ein Szenario nennt, ohne ihre Übersetzung anzugeben. */
 const UNSTATED_SOLUTIONS: Record<string, string> = {
@@ -17,10 +17,8 @@ const WRONG_ANSWER = 'Iets heel anders';
 const ACCEPT = 'Meine Antwort war auch richtig';
 const ACCEPTED = '✓ Als richtig gespeichert';
 
-const textField = (page: Page) => page.getByLabel('Auf Niederländisch');
 const source = (page: Page) => page.locator('.source');
 const result = (page: Page) => page.locator('.result');
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 export function solutionOf(solutions: Map<string, string>, sentence: string): string {
   const solution = solutions.get(sentence) ?? UNSTATED_SOLUTIONS[sentence];
@@ -33,10 +31,7 @@ export function solutionOf(solutions: Map<string, string>, sentence: string): st
 /** Beginnt von der Übersicht aus eine Einheit der Lektion. */
 async function startUnit(page: Page, lesson: string): Promise<void> {
   await page.goto('/');
-  await page
-    .getByRole('link')
-    .filter({ has: page.getByText(lesson, { exact: true }) })
-    .click();
+  await lessonLink(page, lesson).click();
 }
 
 export async function openUnit(page: Page, lesson: string): Promise<void> {
@@ -254,7 +249,11 @@ Given(
     await useTextField(page);
     await network.block(/\/api\//);
     await submit(page, text);
-    await expect(page.getByText('Die Antwort konnte nicht geprüft werden.')).toBeVisible();
+    await expect(
+      page.getByText('Die Antwort konnte nicht geprüft werden. Bitte noch einmal senden.', {
+        exact: true,
+      }),
+    ).toBeVisible();
   },
 );
 
@@ -422,7 +421,7 @@ Then('ist die Einheit zu Ende', async ({ page }) => {
 
 Then('unter {string} steht nur {string}', async ({ page }, heading: string, sentence: string) => {
   const list = page
-    .getByRole('heading', { name: heading })
+    .getByRole('heading', { name: heading, exact: true })
     .locator('xpath=following-sibling::ul[1]');
   await expect(list).toBeVisible();
   await expect(list.getByRole('listitem')).toHaveText([sentence]);
@@ -446,8 +445,5 @@ Then('es geht mit dem anderen Satz weiter', async ({ page, api, state }) => {
 
 Then('in der Übersicht sind nur noch {int} Sätze neu', async ({ page, state }, count: number) => {
   await page.goto('/');
-  const lesson = page
-    .getByRole('link')
-    .filter({ has: page.getByText(state.lesson, { exact: true }) });
-  await expect(lesson).toContainText(new RegExp(`· ${count}\\s+neu`));
+  await expect(lessonLink(page, state.lesson)).toContainText(new RegExp(`· ${count}\\s+neu`));
 });

@@ -162,6 +162,16 @@ class State {
   pool: { word: string; x: number; y: number }[] = [];
 }
 
+// Elemente, die Schritte mehrerer Dateien brauchen.
+
+export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+export const textField = (page: Page) => page.getByLabel('Auf Niederländisch');
+
+/** Der Eintrag einer Lektion auf der Übersicht. */
+export const lessonLink = (page: Page, title: string) =>
+  page.getByRole('link').filter({ has: page.getByText(title, { exact: true }) });
+
 export const test = base.extend<{ api: Api; network: Network; state: State }>({
   api: [
     async ({ request }, use) => {
