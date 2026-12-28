@@ -31,6 +31,7 @@ Thema: [THEMA]
       "de": "Weil die Küche schon geschlossen war, haben wir uns unterwegs nur noch schnell eine Portion Pommes geholt.",
       "nl": [
         "Omdat de keuken al dicht was, hebben we onderweg alleen nog snel een portie friet gehaald.",
+        "Omdat de keuken al dicht was, hebben wij onderweg alleen nog snel een portie friet gehaald.",
         "Omdat de keuken al gesloten was, hebben we onderweg alleen nog snel een portie friet gehaald."
       ]
     }

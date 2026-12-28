@@ -12,4 +12,10 @@ describe('LESSON_PROMPT', () => {
     expect(sentences.every(({ nl }) => nl.length > 0)).toBe(true);
     expect(LESSON_PROMPT).toContain('Thema: [THEMA]');
   });
+
+  it('macht im Beispiel die verlangten Varianten we und wij vor', () => {
+    const example = LESSON_PROMPT.slice(LESSON_PROMPT.indexOf('{'));
+    expect(example).toMatch(/\bwe\b/);
+    expect(example).toMatch(/\bwij\b/);
+  });
 });
