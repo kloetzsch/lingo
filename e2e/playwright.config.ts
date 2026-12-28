@@ -1,7 +1,12 @@
 import { defineConfig } from '@playwright/test';
+import { defineBddProject } from 'playwright-bdd';
 
 export default defineConfig({
-  testDir: 'tests',
+  projects: [
+    // Die Szenarien aus /spec mit @browser; bddgen erzeugt daraus die Tests.
+    defineBddProject({ name: 'spec', featuresRoot: '../spec', steps: 'steps/*.ts', tags: '@browser' }),
+    { name: 'tests', testDir: 'tests' },
+  ],
   workers: 1,
   retries: 0,
   forbidOnly: !!process.env['CI'],
