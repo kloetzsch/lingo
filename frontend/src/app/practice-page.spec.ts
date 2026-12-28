@@ -181,14 +181,15 @@ describe('PracticePage', () => {
     http.expectOne('/api/sentences/1/tiles').flush(['de', 'en', 'man', 'de', 'vrouw']);
     await fixture.whenStable();
     expect(page.querySelector('input')).toBeNull();
-    const tiles = () => [...page.querySelectorAll<HTMLButtonElement>('.tiles button')];
-    const [de1, en, man, de2, vrouw] = tiles();
+    const sentence = () => [...page.querySelectorAll<HTMLButtonElement>('.sentence button')];
+    const words = () => sentence().map((tile) => tile.textContent?.trim());
+    const [de1, en, man, de2, vrouw] = page.querySelectorAll<HTMLButtonElement>('.pool button');
     for (const tile of [de1, man, en, de2, vrouw]) {
       await click(tile);
     }
-    expect(page.querySelector('.answer')?.textContent?.trim()).toBe('de man en de vrouw');
-    await click(tiles()[0]);
-    expect(page.querySelector('.answer')?.textContent?.trim()).toBe('man en de vrouw');
+    expect(words()).toEqual(['de', 'man', 'en', 'de', 'vrouw']);
+    await click(sentence()[0]);
+    expect(words()).toEqual(['man', 'en', 'de', 'vrouw']);
     await click(button('Prüfen'));
     const request = http.expectOne('/api/attempts');
     expect(request.request.body).toMatchObject({ answer: 'man en de vrouw', usedTiles: true });
@@ -201,7 +202,7 @@ describe('PracticePage', () => {
     await click(button('Kacheln zeigen'));
     http.expectOne('/api/sentences/1/tiles').flush(['ik', 'thee']);
     await fixture.whenStable();
-    const [ik] = page.querySelectorAll<HTMLButtonElement>('.tiles button');
+    const [ik] = page.querySelectorAll<HTMLButtonElement>('.pool button');
     expect(document.activeElement).toBe(ik);
     await click(ik);
     const press = async (repeat: boolean) => {
@@ -211,9 +212,9 @@ describe('PracticePage', () => {
         cancelable: true,
         bubbles: true,
       });
-      ik.dispatchEvent(event);
+      document.activeElement!.dispatchEvent(event);
       await fixture.whenStable();
-      // Sonst löst der Browser einen Klick aus und nimmt das Wort zurück.
+      // Sonst löst der Browser einen Klick aus und tippt die Kachel zusätzlich an.
       expect(event.defaultPrevented).toBe(true);
     };
     await press(true);
@@ -221,6 +222,23 @@ describe('PracticePage', () => {
     await press(false);
     const request = http.expectOne('/api/attempts');
     expect(request.request.body.answer).toBe('ik');
+    request.flush(RIGHT);
+    await fixture.whenStable();
+  });
+
+  it('prüft mit Enter, wenn alle Kacheln benutzt sind', async () => {
+    await start([TEA]);
+    await click(button('Kacheln zeigen'));
+    http.expectOne('/api/sentences/1/tiles').flush(['ik', 'thee']);
+    await fixture.whenStable();
+    for (const tile of page.querySelectorAll<HTMLButtonElement>('.pool button')) {
+      await click(tile);
+    }
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }),
+    );
+    const request = http.expectOne('/api/attempts');
+    expect(request.request.body.answer).toBe('ik thee');
     request.flush(RIGHT);
     await fixture.whenStable();
   });

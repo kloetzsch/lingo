@@ -1,0 +1,22 @@
+.sentence,
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sentence {
+  min-height: 40px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.sentence button {
+  cursor: grab;
+  touch-action: none;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}

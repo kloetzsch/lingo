@@ -64,19 +64,11 @@
     } @else {
       <form (submit)="$event.preventDefault(); check()">
         @if (tiles(); as tiles) {
-          <p class="answer" lang="nl" aria-live="polite">{{ answer() }}</p>
-          <div #tileList class="tiles" lang="nl" (keydown.enter)="checkFromTile($event)">
-            @for (tile of tiles; track $index) {
-              <button
-                [matButton]="picked().includes($index) ? 'tonal' : 'outlined'"
-                type="button"
-                [attr.aria-pressed]="picked().includes($index)"
-                (click)="toggleTile($index)"
-              >
-                {{ tile }}
-              </button>
-            }
-          </div>
+          <app-tile-answer
+            [tiles]="tiles"
+            [(picked)]="picked"
+            (keydown.enter)="checkFromTile($event)"
+          />
         } @else {
           <mat-form-field>
             <mat-label>Auf Niederländisch</mat-label>

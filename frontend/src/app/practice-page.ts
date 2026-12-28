@@ -6,9 +6,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AttemptResult, DiffPart, PracticeService } from './practice.service';
 import { PracticeSession } from './practice-session';
+import { TileAnswer } from './tile-answer';
 
 @Component({
-  imports: [MatButtonModule, MatInputModule, RouterLink],
+  imports: [MatButtonModule, MatInputModule, RouterLink, TileAnswer],
   selector: 'app-practice-page',
   styleUrl: './practice-page.scss',
   templateUrl: './practice-page.html',
@@ -21,8 +22,6 @@ export class PracticePage {
   private readonly answerInput = viewChild<ElementRef<HTMLElement>>('answerInput');
   private readonly nextButton = viewChild('nextButton', { read: ElementRef<HTMLElement> });
 
-  private readonly tileList = viewChild<ElementRef<HTMLElement>>('tileList');
-
   protected readonly title = signal('');
   protected readonly session = signal<PracticeSession | undefined>(undefined);
   protected readonly loadFailed = signal(false);
@@ -33,7 +32,7 @@ export class PracticePage {
   private attemptId = crypto.randomUUID();
   protected readonly text = signal('');
   protected readonly tiles = signal<string[] | undefined>(undefined);
-  /** Angetippte Kacheln als Index, damit gleiche Wörter unterscheidbar bleiben. */
+  /** Kacheln im Satz als Index in `tiles`. */
   protected readonly picked = signal<number[]>([]);
   protected readonly result = signal<AttemptResult | undefined>(undefined);
   protected readonly skipped = signal(false);
@@ -56,7 +55,6 @@ export class PracticePage {
     this.load();
     // Nur mit der Tastatur üben: Der Fokus folgt dem jeweils neuen Element.
     effect(() => this.answerInput()?.nativeElement.focus());
-    effect(() => this.tileList()?.nativeElement.querySelector('button')?.focus());
     effect(() => this.nextButton()?.nativeElement.focus());
   }
 
@@ -82,12 +80,6 @@ export class PracticePage {
       },
       error: (error) => this.failSentence(error, 'Die Kacheln konnten nicht geladen werden.'),
     });
-  }
-
-  protected toggleTile(index: number) {
-    this.picked.update((picked) =>
-      picked.includes(index) ? picked.filter((other) => other !== index) : [...picked, index],
-    );
   }
 
   protected check() {

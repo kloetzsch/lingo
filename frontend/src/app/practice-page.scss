@@ -33,13 +33,9 @@ mat-form-field {
   width: 100%;
 }
 
-.tiles,
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.actions {
   margin-top: 16px;
 }

@@ -1,0 +1,26 @@
+<div
+  class="sentence"
+  lang="nl"
+  aria-live="polite"
+  cdkDropList
+  cdkDropListOrientation="mixed"
+  (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)"
+>
+  @for (tile of picked(); track tile) {
+    <button matButton="tonal" type="button" cdkDrag (click)="putBack(tile)">
+      {{ tiles()[tile] }}
+    </button>
+  }
+</div>
+<div class="pool" lang="nl">
+  @for (word of tiles(); track $index) {
+    <button
+      matButton="outlined"
+      type="button"
+      [style.visibility]="picked().includes($index) ? 'hidden' : null"
+      (click)="pick($index)"
+    >
+      {{ word }}
+    </button>
+  }
+</div>
