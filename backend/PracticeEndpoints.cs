@@ -37,7 +37,12 @@ public static class PracticeEndpoints
             return TypedResults.Ok(new
             {
                 Title = title,
-                Sentences = unit.Select(id => new { Id = id, sentences[id].Source }),
+                Sentences = unit.Select(id => new
+                {
+                    Id = id,
+                    sentences[id].Source,
+                    IsNew = sentences[id].DueOn is null,
+                }),
             });
         });
 

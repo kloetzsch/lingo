@@ -7,7 +7,7 @@ public class PracticeEndpointTests : ApiTest
 {
     private record UnitDto(string? Title, UnitSentenceDto[] Sentences);
 
-    private record UnitSentenceDto(int Id, string Source);
+    private record UnitSentenceDto(int Id, string Source, bool IsNew);
 
     [Fact]
     public async Task Einheit_einer_Lektion()
@@ -31,6 +31,21 @@ public class PracticeEndpointTests : ApiTest
 
         Assert.Null(unit.Title);
         Assert.Equal(["a", "c"], unit.Sentences.Select(sentence => sentence.Source).Order());
+    }
+
+    [Fact]
+    public async Task Einheit_kennzeichnet_neue_Saetze()
+    {
+        await ImportLesson("Eins", ("a", ["Ik wil thee."]), ("b", ["Wij drinken koffie."]));
+        var practiced = (await Unit("")).Sentences.Single(sentence => sentence.Source == "a");
+        var response = await Client.PostAsJsonAsync(
+            "/api/attempts", new AttemptRequest(Guid.NewGuid(), practiced.Id, null, false, false));
+        response.EnsureSuccessStatusCode();
+
+        var sentences = (await Unit("")).Sentences;
+
+        Assert.False(sentences.Single(sentence => sentence.Source == "a").IsNew);
+        Assert.True(sentences.Single(sentence => sentence.Source == "b").IsNew);
     }
 
     [Fact]
