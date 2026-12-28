@@ -30,6 +30,9 @@ public abstract class ApiTest : IAsyncLifetime
 
     protected HttpClient Client { get; }
 
+    /// <summary>Der Kalender, mit dem die App rechnet.</summary>
+    protected LocalCalendar Calendar => factory.Services.GetRequiredService<LocalCalendar>();
+
     protected async Task<T> WithDb<T>(Func<LingoDbContext, Task<T>> action)
     {
         using var scope = factory.Services.CreateScope();

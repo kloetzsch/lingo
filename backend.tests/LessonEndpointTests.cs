@@ -11,17 +11,6 @@ public class LessonEndpointTests : ApiTest
     private record SentenceDto(int Id, string Source, string[] Variants);
 
     [Fact]
-    public async Task Vorschau_speichert_nichts()
-    {
-        var response = await Client.PostAsJsonAsync("/api/lessons/preview", LessonJson("T", ("a", ["b"])));
-
-        var report = await response.Content.ReadFromJsonAsync<ImportReport>();
-        Assert.Equal(("T", true, 1, 1, 0),
-            (report!.Title, report.IsNew, report.SentenceCount, report.NewSentences, report.NewVariants));
-        Assert.Empty(await Lessons());
-    }
-
-    [Fact]
     public async Task Import_legt_Saetze_mit_Woertern_an()
     {
         await ImportLesson("T", ("Ich will Tee.", ["Ik wil thee.", "Ik wil graag thee."]));
@@ -66,36 +55,6 @@ public class LessonEndpointTests : ApiTest
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.NotEmpty((await response.Content.ReadFromJsonAsync<ImportReport>())!.Errors);
         Assert.Empty(await Lessons());
-    }
-
-    [Fact]
-    public async Task Hinweis_bei_wenig_Saetzen()
-    {
-        const string warning = "Die Lektion hat weniger als 15 Sätze, Einheiten werden kürzer.";
-        (string, string[])[] first = [.. Enumerable.Range(1, 14).Select(i => ($"Satz {i}", new[] { $"zin {i}" }))];
-
-        var small = await Client.PostAsJsonAsync("/api/lessons/import", LessonJson("T", first));
-        Assert.Contains(warning, (await small.Content.ReadFromJsonAsync<ImportReport>())!.Warnings);
-
-        var full = await Client.PostAsJsonAsync("/api/lessons/import", LessonJson("T", ("Satz 15", ["zin 15"])));
-        Assert.Empty((await full.Content.ReadFromJsonAsync<ImportReport>())!.Warnings);
-    }
-
-    [Fact]
-    public async Task Liste_zaehlt_faellige_und_neue()
-    {
-        var id = await ImportLesson("T", ("neu", ["a"]), ("heute", ["b"]), ("morgen", ["c"]));
-        await WithDb(async db =>
-        {
-            foreach (var (source, day) in new[] { ("heute", 10), ("morgen", 11) })
-            {
-                var sentence = await db.Sentences.SingleAsync(sentence => sentence.Source == source);
-                db.Progress.Add(new Progress { SentenceId = sentence.Id, Stage = 1, DueOn = new DateOnly(2027, 1, day) });
-            }
-            return await db.SaveChangesAsync();
-        });
-
-        Assert.Equal(new LessonDto(id, "T", 3, 1, 1), Assert.Single(await Lessons()));
     }
 
     [Fact]

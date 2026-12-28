@@ -1,8 +1,20 @@
+using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Time.Testing;
 using Reqnroll;
 
 namespace Lingo.Api.Tests;
+
+/// <summary>Der Satz, um den es im Szenario geht.</summary>
+public class Exercise
+{
+    public const string Source = "Ich will Tee.";
+
+    public int SentenceId { get; set; }
+
+    /// <summary>Die erste ist die Hauptlösung.</summary>
+    public string[] Translations { get; set; } = [];
+}
 
 /// <summary>Die App eines Szenarios: Reqnroll erzeugt sie je Szenario und reicht sie den Schrittklassen.</summary>
 [Binding]
@@ -13,12 +25,30 @@ public class App : ApiTest
     public FakeTimeProvider Clock => Time;
 
     /// <summary>Der heutige Tag, wie ihn die App zählt.</summary>
-    public DateOnly Today => new LocalCalendar(Time, TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin")).Today;
+    public DateOnly Today => Calendar.Today;
+
+    public static ImportRequest Json(string title, params (string De, string[] Nl)[] sentences) =>
+        LessonJson(title, sentences);
 
     public Task<T> Db<T>(Func<LingoDbContext, Task<T>> action) => WithDb(action);
 
     public Task<int> Import(string title, params (string De, string[] Nl)[] sentences) =>
         ImportLesson(title, sentences);
+
+    public async Task<List<LessonSummary>> Lessons() =>
+        (await Client.GetFromJsonAsync<List<LessonSummary>>("/api/lessons"))!;
+
+    public async Task<int> LessonId(string title) =>
+        Assert.Single(await Lessons(), lesson => lesson.Title == title).Id;
+
+    /// <summary>Die Sätze der Lektion in der Reihenfolge, in der die App sie zeigt.</summary>
+    public async Task<List<LessonSentence>> Sentences(string title) =>
+        (await Client.GetFromJsonAsync<List<LessonSentence>>($"/api/lessons/{await LessonId(title)}/sentences"))!;
+
+    public Task<int> SentenceId(string source) => WithDb(db => db.Sentences
+        .Where(sentence => sentence.Source == source)
+        .Select(sentence => sentence.Id)
+        .SingleAsync());
 
     /// <summary>Setzt den Lernstand des Satzes mit diesem deutschen Text.</summary>
     public Task SetProgress(string source, int stage, DateOnly dueOn) => WithDb(async db =>

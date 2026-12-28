@@ -14,34 +14,6 @@ public class AttemptTests : ApiTest
     private record DiffDto(string Kind, string? Expected, string? Given);
 
     [Fact]
-    public async Task Richtig_setzt_Stufe_2()
-    {
-        var sentence = await NewSentence();
-        var result = await Send(Request(sentence, "ik wil thee"));
-        Assert.True(result.Correct);
-        Assert.Equal((2, Today.AddDays(3)), await State(sentence));
-    }
-
-    [Fact]
-    public async Task Mit_Kacheln_setzt_Stufe_1()
-    {
-        var sentence = await NewSentence();
-        await Send(Request(sentence, "ik wil thee") with { UsedTiles = true });
-        Assert.Equal((1, Today.AddDays(1)), await State(sentence));
-    }
-
-    [Fact]
-    public async Task Falsch_zeigt_Abweichung_und_Loesung()
-    {
-        var sentence = await NewSentence();
-        var result = await Send(Request(sentence, "ik wil koffie"));
-        Assert.False(result.Correct);
-        Assert.Equal("Ik wil thee.", result.Solution);
-        Assert.Equal(new DiffDto("wrong", "thee", "koffie"), result.Diff[2]);
-        Assert.Equal((1, Today.AddDays(1)), await State(sentence));
-    }
-
-    [Fact]
     public async Task Weiss_ich_nicht()
     {
         var sentence = await NewSentence();
@@ -101,27 +73,6 @@ public class AttemptTests : ApiTest
         var variant = await WithDb(db => db.Variants.SingleAsync(variant => variant.Position == 1));
         Assert.Equal((Alternative, VariantOrigin.Own), (variant.Text, variant.Origin));
         Assert.True((await Send(Request(sentence, Alternative))).Correct);
-    }
-
-    [Fact]
-    public async Task Anerkennen_nach_Mitternacht_rechnet_mit_dem_Tag_des_Versuchs()
-    {
-        var sentence = await NewSentence();
-        var request = Request(sentence, Alternative);
-        await Send(request);
-        Time.Advance(TimeSpan.FromHours(13));
-        await Accept(request);
-        Assert.Equal((2, Today.AddDays(3)), await State(sentence));
-    }
-
-    [Fact]
-    public async Task Anerkennen_mit_Kacheln()
-    {
-        var sentence = await NewSentence();
-        var request = Request(sentence, Alternative) with { UsedTiles = true };
-        await Send(request);
-        await Accept(request);
-        Assert.Equal((1, Today.AddDays(1)), await State(sentence));
     }
 
     [Fact]
