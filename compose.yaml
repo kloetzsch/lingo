@@ -35,7 +35,11 @@ services:
       start_interval: 2s
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      # Das Backend wird zuerst gebaut; aus seiner OpenAPI entsteht der API-Client.
+      additional_contexts:
+        openapi: service:backend
     restart: unless-stopped
     ports:
       - "127.0.0.1:8080:80"

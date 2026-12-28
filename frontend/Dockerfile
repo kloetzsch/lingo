@@ -3,6 +3,8 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Liegt damit wie im Projekt eine Ebene über dem Frontend.
+COPY --from=openapi /app/openapi.json /openapi.json
 RUN npm run build
 
 FROM nginx:stable-alpine

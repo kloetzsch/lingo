@@ -2,8 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { AttemptResult, UnitSentence } from './api/models';
 import { PracticePage } from './practice-page';
-import { AttemptResult, UnitSentence } from './practice.service';
 
 const TEA = { id: 1, source: 'Ich will Tee.', isNew: false };
 const TABLE = { id: 2, source: 'Ein Tisch am Fenster.', isNew: false };

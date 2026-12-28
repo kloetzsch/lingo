@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { UnitSentence } from './practice.service';
+import { UnitSentence } from './api/models';
 
 /** Ablauf einer Einheit: erst alle Sätze, dann die falschen, bis sie richtig sind. */
 export class PracticeSession {

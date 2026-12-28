@@ -4,7 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { AttemptResult, DiffPart, PracticeService } from './practice.service';
+import { AttemptResult, DiffPart } from './api/models';
+import { PracticeService } from './api/services';
 import { PracticeSession } from './practice-session';
 import { TileAnswer } from './tile-answer';
 
@@ -64,7 +65,8 @@ export class PracticePage {
   protected load() {
     this.session.set(undefined);
     this.loadFailed.set(false);
-    this.service.unit(this.lessonId === null ? undefined : Number(this.lessonId)).subscribe({
+    const lessonId = this.lessonId === null ? undefined : Number(this.lessonId);
+    this.service.getUnit({ lessonId }).subscribe({
       next: (unit) => {
         this.title.set(unit.title ?? 'Zufällige Einheit');
         this.session.set(new PracticeSession(unit.sentences));
@@ -80,7 +82,7 @@ export class PracticePage {
       return;
     }
     this.busy.set(true);
-    this.service.tiles(sentenceId).subscribe({
+    this.service.getTiles({ id: sentenceId }).subscribe({
       next: (tiles) => {
         this.busy.set(false);
         this.tiles.set(tiles);
@@ -113,7 +115,7 @@ export class PracticePage {
 
   protected accept() {
     this.busy.set(true);
-    this.service.accept(this.attemptId).subscribe({
+    this.service.acceptAttempt({ id: this.attemptId }).subscribe({
       next: () => this.setAccepted(true),
       error: () => this.fail('Die Antwort konnte nicht gespeichert werden.'),
     });
@@ -121,7 +123,7 @@ export class PracticePage {
 
   protected undoAccept() {
     this.busy.set(true);
-    this.service.undoAccept(this.attemptId).subscribe({
+    this.service.undoAcceptAttempt({ id: this.attemptId }).subscribe({
       next: () => this.setAccepted(false),
       error: () => this.fail('Das konnte nicht rückgängig gemacht werden.'),
     });
@@ -150,12 +152,14 @@ export class PracticePage {
     }
     this.busy.set(true);
     this.service
-      .attempt({
-        id: this.attemptId,
-        sentenceId: sentence.id,
-        answer,
-        usedTiles: this.tiles() !== undefined,
-        isRepeat: session.isRepeat(),
+      .submitAttempt({
+        body: {
+          id: this.attemptId,
+          sentenceId: sentence.id,
+          answer,
+          usedTiles: this.tiles() !== undefined,
+          isRepeat: session.isRepeat(),
+        },
       })
       .subscribe({
         next: (result) => {

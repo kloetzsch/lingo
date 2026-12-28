@@ -4,8 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ImportReport, LessonSentence, LessonSummary } from './api/models';
+import { LessonsService } from './api/services';
 import { LESSON_PROMPT } from './lesson-prompt';
-import { ImportReport, Lesson, LessonSentence, LessonsService } from './lessons.service';
 
 @Component({
   imports: [MatButtonModule, MatExpansionModule, MatInputModule],
@@ -18,7 +19,7 @@ export class AdminPage {
   private readonly snackBar = inject(MatSnackBar);
   private readonly clipboard = inject(Clipboard);
 
-  protected readonly lessons = signal<Lesson[]>([]);
+  protected readonly lessons = signal<LessonSummary[]>([]);
   /** Sätze der bisher aufgeklappten Lektionen. */
   protected readonly sentences = signal<Record<number, LessonSentence[]>>({});
   protected readonly json = signal('');
@@ -38,7 +39,7 @@ export class AdminPage {
   protected check() {
     const json = this.json();
     this.busy.set(true);
-    this.service.preview(json).subscribe({
+    this.service.previewImport({ body: { json } }).subscribe({
       next: (report) => {
         this.busy.set(false);
         if (json === this.json()) {
@@ -51,7 +52,7 @@ export class AdminPage {
 
   protected import() {
     this.busy.set(true);
-    this.service.import(this.json()).subscribe({
+    this.service.importLesson({ body: { json: this.json() } }).subscribe({
       next: (report) => {
         this.busy.set(false);
         this.edit('');
@@ -66,17 +67,17 @@ export class AdminPage {
   }
 
   protected loadSentences(lessonId: number) {
-    this.service.sentences(lessonId).subscribe({
+    this.service.getLessonSentences({ id: lessonId }).subscribe({
       next: (sentences) => this.sentences.update((all) => ({ ...all, [lessonId]: sentences })),
       error: () => this.fail('Die Sätze konnten nicht geladen werden.'),
     });
   }
 
-  protected removeLesson(lesson: Lesson) {
+  protected removeLesson(lesson: LessonSummary) {
     if (!confirm(`„${lesson.title}“ mit allen Sätzen und dem Lernstand löschen?`)) {
       return;
     }
-    this.service.removeLesson(lesson.id).subscribe({
+    this.service.deleteLesson({ id: lesson.id }).subscribe({
       next: () => {
         this.sentences.update(({ [lesson.id]: _, ...others }) => others);
         this.loadLessons();
@@ -89,7 +90,7 @@ export class AdminPage {
     if (!confirm('Diesen Satz mit seinem Lernstand löschen?')) {
       return;
     }
-    this.service.removeSentence(sentence.id).subscribe({
+    this.service.deleteSentence({ id: sentence.id }).subscribe({
       next: () => {
         this.sentences.update((all) => ({
           ...all,
@@ -111,7 +112,7 @@ export class AdminPage {
   }
 
   private loadLessons() {
-    this.service.list().subscribe({
+    this.service.listLessons().subscribe({
       next: (lessons) => this.lessons.set(lessons),
       error: () => this.fail('Die Lektionen konnten nicht geladen werden.'),
     });

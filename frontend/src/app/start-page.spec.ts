@@ -2,11 +2,11 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Lesson } from './lessons.service';
+import { LessonSummary } from './api/models';
 import { StartPage } from './start-page';
 
 describe('StartPage', () => {
-  async function render(lessons: Lesson[]) {
+  async function render(lessons: LessonSummary[]) {
     TestBed.configureTestingModule({
       imports: [StartPage],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],

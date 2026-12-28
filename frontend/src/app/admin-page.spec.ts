@@ -4,8 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminPage } from './admin-page';
+import { ImportReport } from './api/models';
 import { LESSON_PROMPT } from './lesson-prompt';
-import { ImportReport } from './lessons.service';
 
 const LESSON = { id: 1, title: 'Im Restaurant', sentenceCount: 2, dueCount: 1, newCount: 1 };
 
