@@ -2,7 +2,7 @@
 Funktionalität: Sätze wiederholen
   Sätze kommen in wachsenden Abständen wieder, damit sie im Gedächtnis bleiben.
 
-  Regel: Ein neuer Satz kommt nach 1 Tag wieder
+  Regel: Ein neuer Satz kommt in der Regel nach 1 Tag wieder
     Neue Sätze beginnen mit Kacheln, deshalb zählt auch eine richtige Antwort als Antwort mit Kacheln.
 
     Szenariogrundriss: Neuen Satz beantworten
