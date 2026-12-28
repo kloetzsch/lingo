@@ -31,6 +31,9 @@ export class PracticePage {
   // Zustand des aktuellen Satzes
   private attemptId = crypto.randomUUID();
   protected readonly text = signal('');
+  /** Eingabe über das Textfeld oder über Kacheln. */
+  protected readonly mode = signal<'text' | 'tiles'>('text');
+  /** Geladene Kacheln; ab dann gilt der Versuch als „mit Hilfe“, auch beim Tippen. */
   protected readonly tiles = signal<string[] | undefined>(undefined);
   /** Kacheln im Satz als Index in `tiles`. */
   protected readonly picked = signal<number[]>([]);
@@ -40,7 +43,7 @@ export class PracticePage {
 
   protected readonly answer = computed(() => {
     const tiles = this.tiles();
-    return tiles
+    return tiles && this.mode() === 'tiles'
       ? this.picked()
           .map((index) => tiles[index])
           .join(' ')
@@ -64,21 +67,29 @@ export class PracticePage {
     this.service.unit(this.lessonId === null ? undefined : Number(this.lessonId)).subscribe({
       next: (unit) => {
         this.title.set(unit.title ?? 'Zufällige Einheit');
-        this.resetSentence();
         this.session.set(new PracticeSession(unit.sentences));
+        this.startSentence();
       },
       error: () => this.loadFailed.set(true),
     });
   }
 
   protected showTiles(sentenceId: number) {
+    if (this.tiles()) {
+      this.mode.set('tiles');
+      return;
+    }
     this.busy.set(true);
     this.service.tiles(sentenceId).subscribe({
       next: (tiles) => {
         this.busy.set(false);
         this.tiles.set(tiles);
+        this.mode.set('tiles');
       },
-      error: (error) => this.failSentence(error, 'Die Kacheln konnten nicht geladen werden.'),
+      error: (error) => {
+        this.mode.set('text');
+        this.failSentence(error, 'Die Kacheln konnten nicht geladen werden.');
+      },
     });
   }
 
@@ -121,7 +132,7 @@ export class PracticePage {
       return;
     }
     this.session()?.next();
-    this.resetSentence();
+    this.startSentence();
   }
 
   /** Gehaltenes Enter soll das Ergebnis nicht überspringen. */
@@ -168,14 +179,22 @@ export class PracticePage {
     this.nextButton()?.nativeElement.focus();
   }
 
-  private resetSentence() {
+  /** Setzt die Eingabe zurück; ein neuer Satz beginnt mit Kacheln, seine Wiederholung nicht. */
+  private startSentence() {
     this.attemptId = crypto.randomUUID();
     this.text.set('');
+    this.mode.set('text');
     this.tiles.set(undefined);
     this.picked.set([]);
     this.result.set(undefined);
     this.skipped.set(false);
     this.accepted.set(false);
+    const session = this.session();
+    const sentence = session?.current();
+    if (sentence?.isNew && !session?.isRepeat()) {
+      this.mode.set('tiles');
+      this.showTiles(sentence.id);
+    }
   }
 
   /** 404 heißt: Der Satz wurde inzwischen gelöscht. Dann geht es mit dem nächsten weiter. */
@@ -184,9 +203,10 @@ export class PracticePage {
       this.fail(message);
       return;
     }
-    this.session()?.drop();
-    this.resetSentence();
+    // Zuerst entsperren: Der nächste Satz sperrt wieder, solange seine Kacheln laden.
     this.fail('Dieser Satz wurde gelöscht.');
+    this.session()?.drop();
+    this.startSentence();
   }
 
   private fail(message: string) {

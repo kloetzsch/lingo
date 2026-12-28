@@ -1,8 +1,8 @@
 import { PracticeSession } from './practice-session';
 
 describe('PracticeSession', () => {
-  const a = { id: 1, source: 'a' };
-  const b = { id: 2, source: 'b' };
+  const a = { id: 1, source: 'a', isNew: false };
+  const b = { id: 2, source: 'b', isNew: false };
 
   it('wiederholt falsche Sätze, bis sie richtig sind', () => {
     const session = new PracticeSession([a, b]);

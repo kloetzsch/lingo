@@ -4,6 +4,8 @@ import { inject, Injectable } from '@angular/core';
 export interface UnitSentence {
   id: number;
   source: string;
+  /** Noch nie geübt. */
+  isNew: boolean;
 }
 
 export interface Unit {

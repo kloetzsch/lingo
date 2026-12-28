@@ -63,12 +63,14 @@
       </div>
     } @else {
       <form (submit)="$event.preventDefault(); check()">
-        @if (tiles(); as tiles) {
-          <app-tile-answer
-            [tiles]="tiles"
-            [(picked)]="picked"
-            (keydown.enter)="checkFromTile($event)"
-          />
+        @if (mode() === 'tiles') {
+          @if (tiles(); as tiles) {
+            <app-tile-answer
+              [tiles]="tiles"
+              [(picked)]="picked"
+              (keydown.enter)="checkFromTile($event)"
+            />
+          }
         } @else {
           <mat-form-field>
             <mat-label>Auf Niederländisch</mat-label>
@@ -87,7 +89,11 @@
         }
         <div class="actions">
           <button matButton="filled" type="submit" [disabled]="busy() || !hasWord()">Prüfen</button>
-          @if (!tiles()) {
+          @if (mode() === 'tiles') {
+            <button matButton type="button" [disabled]="busy()" (click)="mode.set('text')">
+              Selbst tippen
+            </button>
+          } @else {
             <button matButton type="button" [disabled]="busy()" (click)="showTiles(sentence.id)">
               Kacheln zeigen
             </button>

@@ -5,8 +5,10 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { PracticePage } from './practice-page';
 import { AttemptResult, UnitSentence } from './practice.service';
 
-const TEA = { id: 1, source: 'Ich will Tee.' };
-const TABLE = { id: 2, source: 'Ein Tisch am Fenster.' };
+const TEA = { id: 1, source: 'Ich will Tee.', isNew: false };
+const TABLE = { id: 2, source: 'Ein Tisch am Fenster.', isNew: false };
+const NEW_TEA = { ...TEA, isNew: true };
+const NEW_TABLE = { ...TABLE, isNew: true };
 const RIGHT: AttemptResult = { correct: true, solution: 'Ik wil thee.', diff: [] };
 const WRONG: AttemptResult = {
   correct: false,
@@ -241,6 +243,92 @@ describe('PracticePage', () => {
     expect(request.request.body.answer).toBe('ik thee');
     request.flush(RIGHT);
     await fixture.whenStable();
+  });
+
+  describe('bei neuen Sätzen', () => {
+    const tileAnswer = () => page.querySelector('app-tile-answer');
+    const words = () =>
+      [...page.querySelectorAll('.sentence button')].map((tile) => tile.textContent?.trim());
+
+    async function flushTiles(sentenceId: number, tiles: string[]) {
+      http.expectOne(`/api/sentences/${sentenceId}/tiles`).flush(tiles);
+      await fixture.whenStable();
+    }
+
+    it('beginnt neue Sätze mit Kacheln', async () => {
+      await start([NEW_TEA]);
+      expect(page.querySelector('input')).toBeNull();
+      expect(tileAnswer()).toBeNull();
+      expect(button('Weiß ich nicht').disabled).toBe(true);
+      await flushTiles(1, ['ik', 'thee']);
+      expect(tileAnswer()).not.toBeNull();
+      expect(findButton('Selbst tippen')).toBeDefined();
+      expect(findButton('Kacheln zeigen')).toBeUndefined();
+    });
+
+    it('beginnt geübte Sätze mit dem Textfeld', async () => {
+      await start([TEA]);
+      expect(input()).not.toBeNull();
+      http.expectNone('/api/sentences/1/tiles');
+    });
+
+    it('wechselt von Kacheln zum Tippen und zurück', async () => {
+      await start([NEW_TEA]);
+      await flushTiles(1, ['ik', 'thee']);
+      await click(page.querySelector<HTMLButtonElement>('.pool button')!);
+      await click(button('Selbst tippen'));
+      expect(input().value).toBe('');
+      expect(document.activeElement).toBe(input());
+      expect(button('Prüfen').disabled).toBe(true);
+      await click(button('Kacheln zeigen'));
+      http.expectNone('/api/sentences/1/tiles');
+      expect(words()).toEqual(['ik']);
+    });
+
+    it('zählt Tippen nach Kacheln als Hilfe', async () => {
+      await start([NEW_TEA]);
+      await flushTiles(1, ['ik', 'thee']);
+      await click(button('Selbst tippen'));
+      const body = await answer('ik wil thee', RIGHT);
+      expect(body).toMatchObject({ answer: 'ik wil thee', usedTiles: true });
+      expect(page.querySelector('.answer')?.textContent).toBe('ik wil thee');
+    });
+
+    it('wiederholt neue Sätze mit dem Textfeld', async () => {
+      await start([NEW_TEA]);
+      await flushTiles(1, ['ik', 'thee']);
+      await click(page.querySelector<HTMLButtonElement>('.pool button')!);
+      await click(button('Prüfen'));
+      http.expectOne('/api/attempts').flush(WRONG);
+      await fixture.whenStable();
+      await click(button('Weiter'));
+      expect(page.textContent).toContain('Wiederholung, noch 1');
+      http.expectNone('/api/sentences/1/tiles');
+      const body = await answer('ik wil thee', RIGHT);
+      expect(body).toMatchObject({ usedTiles: false, isRepeat: true });
+    });
+
+    it('zeigt das Textfeld, wenn die Kacheln nicht laden', async () => {
+      await start([NEW_TEA]);
+      http.expectOne('/api/sentences/1/tiles').flush(null, { status: 500, statusText: 'Fehler' });
+      await fixture.whenStable();
+      expect(document.body.textContent).toContain('Die Kacheln konnten nicht geladen werden.');
+      const body = await answer('ik wil thee', RIGHT);
+      expect(body.usedTiles).toBe(false);
+    });
+
+    it('lädt nach einem gelöschten Satz die nächsten Kacheln', async () => {
+      await start([NEW_TEA, NEW_TABLE]);
+      http
+        .expectOne('/api/sentences/1/tiles')
+        .flush(null, { status: 404, statusText: 'Not Found' });
+      await fixture.whenStable();
+      expect(page.textContent).toContain('Ein Tisch am Fenster.');
+      expect(button('Weiß ich nicht').disabled).toBe(true);
+      await flushTiles(2, ['een', 'tafel']);
+      expect(tileAnswer()).not.toBeNull();
+      expect(button('Weiß ich nicht').disabled).toBe(false);
+    });
   });
 
   it('überspringt einen inzwischen gelöschten Satz', async () => {
