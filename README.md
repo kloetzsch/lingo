@@ -5,6 +5,44 @@ und mit Wiederholung in wachsenden Abständen.
 
 Angular 22 (Material) → ASP.NET Core 10 (REST) → PostgreSQL 18
 
+## Architektur
+
+Grundsatz: **Die OpenAPI ist der Vertrag zwischen Backend und Frontend.**
+
+- Das Backend beschreibt seine REST-Schnittstelle selbst. Typisierte Ergebnisse und Metadaten stehen
+  direkt am Endpunkt, daraus entsteht bei jedem Build die `openapi.json`.
+- Das Frontend spricht nur über den daraus generierten Client mit dem Backend (`frontend/src/app/api`,
+  nicht eingecheckt). Typen und URLs der API werden dort nie von Hand geschrieben.
+- Gebaut wird immer in dieser Reihenfolge, auch bei `docker compose up --build`:
+
+```
+Backend bauen ──→ openapi.json ──→ Client generieren ──→ Frontend bauen
+      │                │                                       │
+Backend-Tests    Vergleich mit                          Gesamttest mit
+                 der Kopie im Repo                      fertigen Containern
+```
+
+Ansehen lässt sich die Schnittstelle unter http://localhost:8080/api/docs (Swagger), als Datei unter
+http://localhost:8080/api/openapi.json oder als Kopie in [openapi.json](openapi.json).
+Achtung: „Try it out“ in Swagger arbeitet mit den echten Lerndaten.
+
+### Schnittstelle ändern
+
+1. Endpunkt im Backend ändern. Ergebnisse als `Results<Ok<…>, NotFound>` angeben, nicht als `IResult`,
+   dazu `WithName`, `WithTags` und `WithSummary`.
+2. Neue Endpunkte oder Statuscodes in `backend.tests/OpenApiTests.cs` eintragen.
+3. `./dev openapi` aktualisiert die Kopie im Repo. Der Git-Diff zeigt, was sich am Vertrag ändert.
+4. Frontend anpassen. Passt etwas nicht mehr zusammen, kompiliert es nicht.
+5. Alles zusammen einchecken.
+
+### Was die CI absichert
+
+Bei jedem Push und Pull Request prüft [GitHub Actions](.github/workflows/ci.yml): Das Backend lässt sich
+bauen, die eingecheckte `openapi.json` ist aktuell, Backend- und Frontend-Tests laufen, und die fertigen
+Container bestehen einen Durchlauf im Browser vom Import über das Üben bis zum Löschen.
+
+Der Vertrag sichert die Form der Daten, nicht ihre fachliche Richtigkeit. Dafür sind die Backend-Tests da.
+
 ## Starten
 
 Voraussetzung ist nur Docker mit dem Compose-Plugin.
@@ -34,6 +72,11 @@ Ein erneuter Import mit gleichem Titel ergänzt neue Sätze und Übersetzungen. 
     ./dev dotnet test backend.tests
     ./dev npm ci                         # einmalig
     ./dev npm test -- --watch=false
+    ./dev e2e                            # ganze App im Browser, mit eigener Datenbank
+
+Nach Änderungen an der REST-Schnittstelle die Kopie des Vertrags erneuern:
+
+    ./dev openapi
 
 Nach Änderungen am Datenmodell eine Migration erzeugen:
 
@@ -51,3 +94,6 @@ Benötigt zusätzlich das .NET SDK 10 und Node.js 24. In drei Terminals:
     docker compose up db
     cd backend && dotnet watch
     cd frontend && npm ci && npm start    # http://localhost:4200
+
+Der API-Client entsteht dabei aus der `openapi.json` im Projektordner. Nach Änderungen an der
+Schnittstelle `./dev openapi` ausführen und `npm start` neu starten.
