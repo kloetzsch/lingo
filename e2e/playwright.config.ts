@@ -10,7 +10,12 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   forbidOnly: !!process.env['CI'],
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    // Zeigt Fehler in GitHub direkt am Lauf, ohne dass man das Log öffnen muss.
+    ...(process.env['CI'] ? [['github'] as const] : []),
+  ],
   use: {
     baseURL: 'http://localhost',
     locale: 'de-DE',
