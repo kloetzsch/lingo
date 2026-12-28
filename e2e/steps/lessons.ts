@@ -1,5 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { button, Given, lessonLink, Then, When } from './fixtures';
+import { button, Given, lessonLink, sentencesOf, Then, When } from './fixtures';
 
 const LESSONS = /\/api\/lessons$/;
 
@@ -229,14 +229,7 @@ Then('ich komme von dort zur Verwaltung', async ({ page }) => {
 
 Given('die Lektion {string} enthält diese Sätze:', async ({ api, state }, title: string, table) => {
   state.lesson = title;
-  await api.importLesson(
-    title,
-    Object.fromEntries(
-      table
-        .hashes()
-        .map((row: Record<string, string>) => [row['Deutsch'], row['Niederländisch'].split(' / ')]),
-    ),
-  );
+  await api.importLesson(title, sentencesOf(table));
 });
 
 Given('ich habe ihn danach gelöscht', async ({ api, state }) => {

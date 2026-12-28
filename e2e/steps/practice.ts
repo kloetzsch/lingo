@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { button, Given, lessonLink, textField, Then, When } from './fixtures';
+import { button, Given, lessonLink, sentencesOf, textField, Then, When } from './fixtures';
 
 /** Lösungen der Sätze, die ein Szenario nennt, ohne ihre Übersetzung anzugeben. */
 const UNSTATED_SOLUTIONS: Record<string, string> = {
@@ -122,12 +122,9 @@ for (const pattern of [
 }
 
 Given('ich übe eine Einheit mit diesen Sätzen:', async ({ page, api, state }, table) => {
-  const rows: Record<string, string>[] = table.hashes();
-  state.count = rows.length;
-  await api.importLesson(
-    state.lesson,
-    Object.fromEntries(rows.map((row) => [row['Deutsch'], [row['Niederländisch']]])),
-  );
+  const sentences = sentencesOf(table);
+  state.count = Object.keys(sentences).length;
+  await api.importLesson(state.lesson, sentences);
   await openUnit(page, state.lesson);
 });
 

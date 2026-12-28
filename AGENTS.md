@@ -16,6 +16,10 @@ Spezifikation, das Programmieren übernimmt weitgehend die KI.
    oder ist es unklar, nachfragen.
 5. Schritte im Testcode prüfen genau das, was im Szenario steht.
 6. Spezifikation und Code kommen gemeinsam nach `main`.
+7. Was auf `main` steht, ist freigegeben. Neue oder geänderte Szenarien auf einem Branch brauchen das
+   ausdrückliche Ja des Nutzers.
+8. Verhalten, das kein Szenario beschreibt, bleibt, wie es ist. Statt es zu ändern oder zu entfernen, nachfragen
+   oder ein Szenario vorschlagen.
 
 ### Szenarien schreiben
 
@@ -30,11 +34,14 @@ Spezifikation, das Programmieren übernimmt weitgehend die KI.
 ### Schritte umsetzen
 
 - Szenarien ohne `@browser`: `backend.tests/Spec/`. Szenarien mit `@browser`: `e2e/steps/`.
+- Vorhandene Formulierungen von Schritten wiederverwenden, bevor neue entstehen.
 - Ein Schritt prüft seinen Satz, nicht mehr und nicht weniger. Meldungen vergleicht er vollständig.
 - Dass etwas nicht passiert oder nicht zu sehen ist, prüft er erst, wenn die Seite reagiert hat.
 
 Die Tests außerhalb von `spec/` bleiben für technisches Verhalten und für das, was kein Szenario beschreibt.
-Ausführen: siehe [README](README.md#spezifikation).
+Vor dem Abschluss beide Läufe ausführen: `./dev dotnet test backend.tests` und `./dev e2e`. `@browser`-Szenarien
+laufen nie über `dotnet test`, und „No test matches the given testcase filter“ ist kein Bestehen. Mehr in der
+[README](README.md#spezifikation).
 
 ## Architekturdokumentation (C4)
 

@@ -137,7 +137,8 @@ Then('beantworte ich ihn mit Kacheln', async ({ page }) => {
 });
 
 Then('beantworte ich ihn mit dem Textfeld', async ({ page }) => {
-  // Solange Kacheln laden, ist der Knopf gesperrt; erst danach steht fest, dass das Textfeld bleibt.
+  // Solange Kacheln laden, fehlt der Knopf (neuer Satz) oder ist gesperrt (sonst). Ist er frei,
+  // steht fest, dass das Textfeld bleibt.
   await expect(button(page, 'Kacheln zeigen')).toBeEnabled();
   await expect(textField(page)).toBeEditable();
   await expect(pool(page)).toHaveCount(0);

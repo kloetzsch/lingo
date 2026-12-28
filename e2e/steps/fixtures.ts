@@ -1,5 +1,5 @@
 import { APIRequestContext, expect, Page, Request, Route } from '@playwright/test';
-import { createBdd, test as base } from 'playwright-bdd';
+import { createBdd, DataTable, test as base } from 'playwright-bdd';
 
 /** Legt die Daten eines Szenarios direkt über die API an. */
 class Api {
@@ -162,7 +162,13 @@ class State {
   pool: { word: string; x: number; y: number }[] = [];
 }
 
-// Elemente, die Schritte mehrerer Dateien brauchen.
+// Was Schritte mehrerer Dateien brauchen.
+
+/** Sätze einer Tabelle mit „Deutsch“ und „Niederländisch“; „ / “ trennt mehrere Übersetzungen. */
+export const sentencesOf = (table: DataTable): Record<string, string[]> =>
+  Object.fromEntries(
+    table.hashes().map((row) => [row['Deutsch'], row['Niederländisch'].split(' / ')]),
+  );
 
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
