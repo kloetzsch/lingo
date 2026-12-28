@@ -26,6 +26,7 @@ Spezifikation, das Programmieren übernimmt weitgehend die KI.
 - Auf Deutsch, aus Sicht des Lernenden. Jede Datei beginnt mit `# language: de` und erklärt unter `Funktionalität`
   in ein bis zwei Sätzen ihren Zweck.
 - Szenarien stehen unter einer `Regel`, gleichartige Fälle sind ein `Szenariogrundriss`.
+- Zwischen der Beschreibung eines Szenarios und seinem ersten Schritt steht eine Leerzeile.
 - Keine IDs, Stufen, Klickfolgen oder JSON-Felder (außer beim Importformat): statt „Stufe 3“ steht „in 7 Tagen wieder
   fällig“. Beschriftungen von Knöpfen nur, wenn es auf sie ankommt.
 - `@browser` ist das einzige erlaubte Tag. Es steht nur, wo es auf die Oberfläche ankommt. Alles andere prüft das
