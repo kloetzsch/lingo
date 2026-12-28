@@ -39,8 +39,10 @@ public static class UnitComposer
             .DistinctBy(WordSplitter.Key)
             .ToArray();
         random.Shuffle(wrong);
+        // Zufällige Zahl, damit die übrigen Kacheln nicht verraten, ob noch ein Wort fehlt.
+        var wrongCount = random.Next(Math.Min(MaxWrongTiles, wrong.Length) + 1);
 
-        string[] tiles = [.. MainWords(sentence), .. wrong.Take(MaxWrongTiles)];
+        string[] tiles = [.. MainWords(sentence), .. wrong.Take(wrongCount)];
         random.Shuffle(tiles);
         return tiles;
     }

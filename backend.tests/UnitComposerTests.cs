@@ -45,12 +45,25 @@ public class UnitComposerTests
 
         var tiles = UnitComposer.Tiles(sentence, [sentence, other], new Random(1));
 
-        Assert.Equal(9, tiles.Length);
+        Assert.InRange(tiles.Length, 5, 9);
         Assert.Equal(2, tiles.Count(tile => tile == "de"));
         Assert.All((string[])["de", "man", "en", "vrouw"], word => Assert.Contains(word, tiles));
         Assert.DoesNotContain("De", tiles);
         Assert.DoesNotContain("Een", tiles);
         Assert.DoesNotContain("heer", tiles);
+    }
+
+    [Fact]
+    public void Zahl_falscher_Kacheln_schwankt_zwischen_0_und_4()
+    {
+        var sentence = Sentence("Ik wil thee.");
+        var other = Sentence("Een heer ziet veel kleine rode vogels.");
+        var random = new Random(1);
+
+        var wrongCounts = Enumerable.Range(0, 200)
+            .Select(_ => UnitComposer.Tiles(sentence, [sentence, other], random).Length - 3);
+
+        Assert.Equal([0, 1, 2, 3, 4], wrongCounts.Distinct().Order());
     }
 
     [Fact]

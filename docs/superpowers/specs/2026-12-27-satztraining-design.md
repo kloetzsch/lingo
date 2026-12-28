@@ -105,7 +105,7 @@ Das Backend wertet aus. Die Antwort wird genauso zerlegt und wortweise (Editiera
 
 - Enter prüft auch hier, die Leertaste tippt eine Kachel an.
 - Der Knopf „Kacheln zeigen“ ersetzt das Textfeld für diesen Satz. Antippen fügt ein Wort an, erneutes Antippen nimmt es zurück.
-- Die Kacheln enthalten die Wörter der Hauptlösung und bis zu 4 falsche aus anderen Sätzen derselben Lektion. Falsche Kacheln kommen in keiner Variante des Satzes vor. **[Festlegung]** Anzahl.
+- Die Kacheln enthalten die Wörter der Hauptlösung und zufällig 0 bis 4 falsche aus anderen Sätzen derselben Lektion, damit die Zahl der übrigen Kacheln nicht verrät, ob noch ein Wort fehlt. Falsche Kacheln kommen in keiner Variante des Satzes vor. **[Festlegung]** Anzahl.
 - **[Festlegung]** Das erste Wort des Satzes erscheint kleingeschrieben, damit es nichts verrät.
 - Sobald die Kacheln gezeigt wurden, gilt der Versuch als „mit Hilfe“.
 

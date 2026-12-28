@@ -66,7 +66,9 @@ public class PracticeEndpointTests : ApiTest
 
         var tiles = await Client.GetFromJsonAsync<string[]>($"/api/sentences/{sentence.Id}/tiles");
 
-        Assert.Equal(["drinken", "ik", "koffie", "thee", "wij", "wil"], tiles!.Order(StringComparer.Ordinal));
+        // Wie viele falsche Kacheln dazukommen, ist Zufall.
+        string[] wrong = ["drinken", "koffie", "wij"];
+        Assert.Equal(["ik", "thee", "wil"], tiles!.Except(wrong).Order(StringComparer.Ordinal));
     }
 
     private async Task<UnitDto> Unit(string query) =>
