@@ -44,6 +44,8 @@ async function useTextField(page: Page): Promise<void> {
   await expect(textField(page).or(page.locator('.pool'))).toBeVisible();
   if (await page.locator('.pool').isVisible()) {
     await button(page, 'Selbst tippen').click();
+    // Erst wenn umgeschaltet ist: Sonst sucht der nächste Aufruf den verschwindenden Knopf.
+    await expect(textField(page)).toBeVisible();
   }
 }
 
@@ -208,6 +210,8 @@ When('ich die Seite neu lade', async ({ page }) => {
 Given('ich habe {string} getippt', async ({ page }, text: string) => {
   await useTextField(page);
   await textField(page).fill(text);
+  // Solange „Prüfen“ noch gesperrt ist, bewirkt auch Enter nichts.
+  await expect(button(page, 'Prüfen')).toBeEnabled();
 });
 
 Given('ich habe den ersten Satz beantwortet', async ({ page, api, state }) => {
