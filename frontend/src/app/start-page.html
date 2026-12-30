@@ -8,7 +8,7 @@
         <a mat-list-item [routerLink]="['/ueben', lesson.id]">
           <span matListItemTitle>{{ lesson.title }}</span>
           <span matListItemLine>
-            {{ lesson.sentenceCount }} Sätze · {{ lesson.dueCount }} fällig ·
+            {{ lesson.sentenceCount | i18nPlural: SENTENCES }} · {{ lesson.dueCount }} fällig ·
             {{ lesson.newCount }} neu
           </span>
         </a>

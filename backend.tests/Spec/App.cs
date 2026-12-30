@@ -50,6 +50,14 @@ public class App : ApiTest
         .Select(sentence => sentence.Id)
         .SingleAsync());
 
+    /// <summary>Die Stufe mit diesem Abstand; jede Stufe hat ihren eigenen.</summary>
+    public static int StageOf(int interval)
+    {
+        var stage = Array.IndexOf([1, 3, 7, 14, 30], interval) + 1;
+        Assert.True(stage > 0, $"Keine Stufe hat den Abstand {interval}.");
+        return stage;
+    }
+
     /// <summary>Setzt den Lernstand des Satzes mit diesem deutschen Text.</summary>
     public Task SetProgress(string source, int stage, DateOnly dueOn) => WithDb(async db =>
     {

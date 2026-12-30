@@ -52,6 +52,25 @@ Funktionalität: Lektion importieren
         | Im Restaurant | 2     | 1          | 1                  |
 
   @browser
+  Regel: Ein einzelner Satz steht in der Einzahl
+
+    Szenario: Lektion mit einem Satz prüfen
+      Angenommen ich habe das JSON der Lektion "Im Restaurant" mit 1 Satz eingefügt
+      Wenn ich es prüfe
+      Dann sehe ich "✓ „Im Restaurant“, 1 Satz, keine Fehler"
+
+    Szenario: Lektion um einen Satz und eine Übersetzung ergänzen
+      Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
+        | Deutsch            | Niederländisch      |
+        | Hat es geschmeckt? | Heeft het gesmaakt? |
+      Und ich habe das JSON der Lektion "Im Restaurant" mit diesen Sätzen eingefügt:
+        | Deutsch            | Niederländisch  |
+        | Hat es geschmeckt? | Was het lekker? |
+        | Ich will Tee.      | Ik wil thee.    |
+      Wenn ich es prüfe
+      Dann sehe ich "Lektion gibt es schon: 1 neuer Satz, 1 neue Übersetzung"
+
+  @browser
   Regel: Importieren lässt sich nur, was unverändert und ohne Fehler geprüft ist
 
     Szenario: Vor der Prüfung
@@ -156,6 +175,17 @@ Funktionalität: Lektion importieren
       Dann erscheint der Hinweis: „Hat es geschmeckt?“ kommt mehrfach vor, die Übersetzungen wurden zusammengeführt.
       Und der Satz "Hat es geschmeckt?" hat die Übersetzungen "Heeft het gesmaakt?" und "Was het lekker?"
 
+  Regel: Unterscheiden sich Übersetzungen eines Satzes nur in der Schreibweise, bleibt die erste
+    Groß- und Kleinschreibung und Satzzeichen zählen dabei nicht.
+
+    Szenario: Dieselbe Übersetzung zweimal im selben JSON
+      Wenn ich die Lektion "Im Restaurant" mit diesen Sätzen importiere:
+        | Deutsch       | Niederländisch                                   |
+        | Ich will Tee. | Ik wil thee. / ik wil thee! / Ik wil graag thee. |
+      Dann enthält die Lektion "Im Restaurant" diese Sätze:
+        | Deutsch       | Niederländisch                    |
+        | Ich will Tee. | Ik wil thee. / Ik wil graag thee. |
+
   Regel: Ein Codeblock um das JSON und unbekannte Angaben darin stören nicht
 
     Szenario: Antwort von Claude unverändert einfügen
@@ -204,6 +234,17 @@ Funktionalität: Lektion importieren
         | Hat es geschmeckt? | Was het lekker? |
       Dann ist der Satz "Hat es geschmeckt?" weiterhin in 5 Tagen fällig
 
+    Szenario: Schon geübte Sätze behalten auch ihren Abstand
+      Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
+        | Deutsch            | Niederländisch      |
+        | Hat es geschmeckt? | Heeft het gesmaakt? |
+      Und der Satz "Hat es geschmeckt?" ist heute nach 14 Tagen wieder fällig
+      Wenn ich die Lektion "Im Restaurant" mit diesen Sätzen importiere:
+        | Deutsch            | Niederländisch  |
+        | Hat es geschmeckt? | Was het lekker? |
+      Und ich den Satz "Hat es geschmeckt?" ohne Hilfe richtig beantworte
+      Dann ist der Satz "Hat es geschmeckt?" in 30 Tagen wieder fällig
+
     Szenario: Dieselbe Übersetzung in anderer Schreibweise ist nicht neu
       Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
         | Deutsch       | Niederländisch |
@@ -231,6 +272,16 @@ Funktionalität: Lektion importieren
         | Ich will Tee. | Ik wil thee.   |
         | Ich will Tee  | Ik wil thee.   |
         | ich will Tee. | Ik wil thee.   |
+
+  @browser
+  Regel: Scheitert die Prüfung an der Verbindung, bleibt das JSON im Feld
+
+    Szenario: Verbindung beim Prüfen des JSON unterbrochen
+      Angenommen ich habe das JSON der Lektion "Im Restaurant" mit 2 Sätzen eingefügt
+      Und die Verbindung ist unterbrochen
+      Wenn ich es prüfe
+      Dann sehe ich "Das JSON konnte nicht geprüft werden."
+      Und das JSON steht noch im Feld
 
   @browser
   Regel: Scheitert der Import, bleibt das JSON im Feld

@@ -21,6 +21,16 @@ Funktionalität: Übersicht der Lektionen
       Dann stehen dort nacheinander "Auf Reisen" und "Im Restaurant"
 
   @browser
+  Regel: Ein einzelner Satz steht in der Einzahl
+
+    Szenario: Lektion mit einem Satz in der Übersicht
+      Angenommen die Lektion "Im Restaurant" enthält diese Sätze:
+        | Deutsch       | Niederländisch |
+        | Ich will Tee. | Ik wil thee.   |
+      Wenn ich die Übersicht öffne
+      Dann sehe ich "1 Satz · 0 fällig · 1 neu"
+
+  @browser
   Regel: Eine Einheit übt eine gewählte Lektion oder alle Lektionen
 
     Szenario: Lektion wählen
@@ -48,4 +58,4 @@ Funktionalität: Übersicht der Lektionen
     Szenario: Fehler beim Laden der Übersicht
       Angenommen die Lektionen lassen sich nicht laden
       Wenn ich die Übersicht öffne
-      Dann sehe ich "Lektionen konnten nicht geladen werden."
+      Dann sehe ich "Die Lektionen konnten nicht geladen werden."

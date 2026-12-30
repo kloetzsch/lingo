@@ -95,7 +95,7 @@ describe('AdminPage', () => {
 
   it('zeigt bei bestehender Lektion, was neu ist', async () => {
     await check({ isNew: false, newSentences: 3, newVariants: 2 });
-    expect(page.textContent).toContain('3 neue Sätze, 2 neue Varianten');
+    expect(page.textContent).toContain('3 neue Sätze, 2 neue Übersetzungen');
   });
 
   it('leert das Feld nach dem Import und lädt die Liste neu', async () => {

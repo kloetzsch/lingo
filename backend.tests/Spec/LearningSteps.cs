@@ -157,11 +157,8 @@ public class LearningSteps(App app, Exercise exercise)
 
     private async Task GivenPracticedSentence(int interval, int dueIn)
     {
-        // Jede Stufe hat ihren eigenen Abstand.
-        var stage = Array.IndexOf([1, 3, 7, 14, 30], interval) + 1;
-        Assert.True(stage > 0, $"Keine Stufe hat den Abstand {interval}.");
         await GivenSentence(Solution);
-        await app.SetProgress(Exercise.Source, stage, app.Today.AddDays(dueIn));
+        await app.SetProgress(Exercise.Source, App.StageOf(interval), app.Today.AddDays(dueIn));
     }
 
     private static string Around(string word) => $"Ik zie {word} daar.";
