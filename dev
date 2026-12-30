@@ -3,7 +3,8 @@
 set -e
 cd "$(dirname "$0")"
 export HOST_UID="$(id -u)" HOST_GID="$(id -g)"
-mkdir -p .tools-home
+# .config, weil .NET den Ordner sonst nicht findet und Werkzeuge ihre Dateien ins Projekt schreiben.
+mkdir -p .tools-home/.config
 [ -t 0 ] && tty="" || tty="-T"
 
 tool() {

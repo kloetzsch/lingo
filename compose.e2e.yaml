@@ -16,7 +16,7 @@ services:
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     user: "${HOST_UID}:${HOST_GID}"
     working_dir: /work
-    volumes: ["./e2e:/work"]
+    volumes: ["./e2e:/work", "./spec:/spec:ro"]
     environment:
       HOME: /tmp
       CI: ${CI:-}
@@ -25,4 +25,4 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
-    command: sh -c "npm ci && npx playwright test"
+    command: sh -c "npm ci && npx bddgen && npx playwright test"

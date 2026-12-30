@@ -19,6 +19,8 @@ services:
     environment:
       HOME: /work/.tools-home
       LINGO_TEST_DB: Host=test-db;Username=postgres;Password=test
+      # Reqnroll meldet sonst bei jedem Build und Testlauf Nutzungsdaten.
+      REQNROLL_TELEMETRY_ENABLED: "0"
     depends_on:
       test-db:
         condition: service_healthy

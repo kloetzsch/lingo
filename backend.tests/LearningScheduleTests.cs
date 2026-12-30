@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Time.Testing;
-
 namespace Lingo.Api.Tests;
 
 public class LearningScheduleTests
@@ -24,13 +22,5 @@ public class LearningScheduleTests
         var before = stage == 0 ? null : new ProgressState(stage, Today.AddDays(dueIn));
         Assert.Equal(new ProgressState(newStage, Today.AddDays(newDueIn)),
             LearningSchedule.Next(before, outcome, Today));
-    }
-
-    [Fact]
-    public void Heute_ist_der_deutsche_Kalendertag()
-    {
-        var time = new FakeTimeProvider(DateTimeOffset.Parse("2027-01-10T23:30:00Z"));
-        var calendar = new LocalCalendar(time, TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
-        Assert.Equal(new DateOnly(2027, 1, 11), calendar.Today);
     }
 }

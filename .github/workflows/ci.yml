@@ -33,7 +33,7 @@ jobs:
             exit 1
           }
 
-      - name: Backend testen
+      - name: Backend und Lernregeln der Spezifikation testen
         run: ./dev dotnet test backend.tests
 
       - name: Frontend mit generiertem Client testen
@@ -41,7 +41,7 @@ jobs:
           ./dev npm ci
           ./dev npm test -- --watch=false
 
-      - name: Fertige Container im Browser testen
+      - name: Bedienung laut Spezifikation im Browser testen
         run: ./dev e2e
 
       - uses: actions/upload-artifact@v7

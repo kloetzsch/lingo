@@ -5,6 +5,12 @@ und mit Wiederholung in wachsenden Abständen.
 
 Angular 22 (Material) → ASP.NET Core 10 (REST) → PostgreSQL 18
 
+## Spezifikation
+
+Was Lingo tut, beschreiben die Szenarien in [`spec/`](spec) in deutschem Gherkin. Sie sind maßgeblich, und jedes
+läuft als Test: mit `@browser` in der fertigen App (`./dev e2e`), alle anderen gegen das Backend
+(`./dev dotnet test backend.tests`). Wie sich das Verhalten ändern lässt, steht in der [AGENTS.md](AGENTS.md).
+
 ## Architektur
 
 Den Aufbau von Lingo zeigen [Diagramme nach dem C4-Modell](docs/architektur/README.md). Hier geht es um den
@@ -42,10 +48,10 @@ Achtung: „Try it out“ in Swagger arbeitet mit den echten Lerndaten.
 
 Bei jedem Push und Pull Request prüft [GitHub Actions](.github/workflows/ci.yml): Das Backend lässt sich
 bauen, die eingecheckte `openapi.json` und die Architekturdiagramme sind aktuell, Backend- und
-Frontend-Tests laufen, und die fertigen Container bestehen einen Durchlauf im Browser vom Import über das
-Üben bis zum Löschen.
+Frontend-Tests laufen, und alle Szenarien aus `spec/` sind erfüllt, die mit `@browser` in den fertigen Containern.
 
-Der Vertrag sichert die Form der Daten, nicht ihre fachliche Richtigkeit. Dafür sind die Backend-Tests da.
+Der Vertrag sichert die Form der Daten, nicht ihre fachliche Richtigkeit. Dafür sind die Szenarien und
+die Backend-Tests da.
 
 ## Starten
 
