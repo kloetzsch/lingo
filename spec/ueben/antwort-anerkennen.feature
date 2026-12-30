@@ -59,6 +59,15 @@ Funktionalität: Eigene Antwort anerkennen
       Dann ist er in 3 Tagen wieder fällig
       Und meine Antwort gilt künftig als richtig
 
+    Szenario: Anerkennen bei der Wiederholung zurücknehmen
+      Angenommen ein Satz ist heute nach 7 Tagen wieder fällig
+      Wenn ich ihn falsch beantworte
+      Und ich ihn bei der Wiederholung am Ende der Einheit falsch beantworte
+      Und ich meine Antwort anerkenne
+      Und ich das Anerkennen rückgängig mache
+      Dann ist er in 3 Tagen wieder fällig
+      Und meine Antwort gilt künftig als falsch
+
   Regel: Rückgängig stellt Übersetzungen und Fälligkeit wieder her
 
     Szenario: Anerkennen zurücknehmen
@@ -68,6 +77,17 @@ Funktionalität: Eigene Antwort anerkennen
       Und ich das Anerkennen rückgängig mache
       Dann ist er in 3 Tagen wieder fällig
       Und meine Antwort gilt künftig als falsch
+
+  @browser
+  Regel: Nach dem Rückgängigmachen steht wieder das falsche Ergebnis mit der Lösung da
+
+    Szenario: Anzeige nach dem Rückgängigmachen
+      Angenommen ich übe den Satz "Ich will Tee." mit der Lösung "Ik wil thee."
+      Wenn ich ihn falsch beantworte
+      Und ich meine Antwort anerkenne
+      Und ich das Anerkennen rückgängig mache
+      Dann sehe ich "✗ Noch nicht richtig"
+      Und dabei steht "Ik wil thee."
 
   @browser
   Regel: Rückgängig machen lässt sich das Anerkennen nur bis zum Weitergehen

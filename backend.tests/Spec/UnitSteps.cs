@@ -170,6 +170,14 @@ public class UnitSteps(App app, Exercise exercise)
         Assert.Equal(Enumerable.Range(min, max - min + 1), counts.Distinct().Order());
     }
 
+    [Then("ist {string} manchmal dabei, aber nie {string}")]
+    public void ThenShownOnlyAs(string word, string other)
+    {
+        // Hier kommt es auf Groß- und Kleinschreibung an.
+        Assert.Contains(tiles, shown => shown.Contains(word, StringComparer.Ordinal));
+        Assert.All(tiles, shown => Assert.DoesNotContain(other, shown, StringComparer.Ordinal));
+    }
+
     [Then("{string} ist nie dabei")]
     public void ThenNeverShown(string word)
     {

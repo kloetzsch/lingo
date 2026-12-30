@@ -90,6 +90,13 @@ Funktionalität: Lektionen verwalten
         | den Satz "Ich will Tee."    | Diesen Satz mit seinem Lernstand löschen?                   | Der Satz konnte nicht gelöscht werden.    |
         | die Lektion "Im Restaurant" | „Im Restaurant“ mit allen Sätzen und dem Lernstand löschen? | Die Lektion konnte nicht gelöscht werden. |
 
+  Regel: Ohne Lektionen sagt die Verwaltung, dass es noch keine gibt
+
+    Szenario: Leere Verwaltung
+      Angenommen es gibt noch keine Lektionen
+      Wenn ich die Verwaltung öffne
+      Dann sehe ich "Noch keine Lektionen vorhanden."
+
   Regel: Lassen sich die Lektionen nicht laden, sagt das eine Meldung
 
     Szenario: Fehler beim Laden der Verwaltung
