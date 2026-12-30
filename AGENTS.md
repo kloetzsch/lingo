@@ -44,6 +44,15 @@ Vor dem Abschluss beide Läufe ausführen: `./dev dotnet test backend.tests` und
 laufen nie über `dotnet test`, und „No test matches the given testcase filter“ ist kein Bestehen. Mehr in der
 [README](README.md#spezifikation).
 
+## Fehlerbehandlung im Backend
+
+- Erwartbare Fehler (ungültige Eingabe, nicht gefunden, Konflikt) sind Rückgabewerte, keine eigenen Exceptions.
+  Endpunkte geben sie als `Results<…>` zurück.
+- `catch` steht nur dort, wo eine Bibliothek bei erwartbaren Fehlern wirft, fängt gezielt deren Typen und macht
+  daraus sofort einen Rückgabewert. Beispiel: `LessonImport.Parse`.
+- Ausfälle und Programmierfehler laufen als Exception durch. ASP.NET Core protokolliert sie und antwortet mit
+  Status 500, die Meldung für den Nutzer zeigt das Frontend.
+
 ## Architekturdokumentation (C4)
 
 Das Modell liegt in `docs/architektur/**/*.dsl`, die Erklärungen in
