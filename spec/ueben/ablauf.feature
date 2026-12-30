@@ -160,6 +160,14 @@ Funktionalität: Eine Einheit üben
       Dann sehe ich "Hier gibt es noch keine Sätze."
       Und ich komme von dort zur Verwaltung
 
+    Szenario: Zufällige Einheit ohne Lektionen
+      Die Übersicht bietet dann keine Einheit an, ein Lesezeichen führt aber noch hierher.
+
+      Angenommen es gibt noch keine Lektionen
+      Wenn ich die zufällige Einheit über ein Lesezeichen öffne
+      Dann sehe ich "Hier gibt es noch keine Sätze."
+      Und ich komme von dort zur Verwaltung
+
   Regel: Nach dem Neuladen beginnt eine neue Einheit, der Lernstand bleibt
 
     Szenario: Seite mitten in der Einheit neu laden

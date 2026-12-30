@@ -192,6 +192,10 @@ When('ich eine zufällige Einheit beginne', async ({ page }) => {
   await page.getByRole('link', { name: 'Zufällige Einheit' }).click();
 });
 
+When('ich die zufällige Einheit über ein Lesezeichen öffne', async ({ page }) => {
+  await page.goto('/ueben');
+});
+
 When('die Verbindung wieder steht und ich „Erneut versuchen“ wähle', async ({ page, network }) => {
   await network.restore();
   await button(page, 'Erneut versuchen').click();
@@ -337,6 +341,10 @@ When(
     await button(page, 'Prüfen').click();
   },
 );
+
+When('ich „Prüfen“ wähle', async ({ page }) => {
+  await button(page, 'Prüfen').click();
+});
 
 When('ich Enter drücke', async ({ page }) => {
   await page.keyboard.press('Enter');

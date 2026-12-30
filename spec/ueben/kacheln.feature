@@ -69,6 +69,12 @@ Funktionalität: Mit Wortkacheln antworten
       Wenn ich mir die Kacheln zeigen lasse
       Dann liegen dort die Wörter "drinken", "thee" und "wij"
 
+    Szenario: Falsches Wort vom Anfang eines anderen Satzes
+      Angenommen die Übersetzung ist "Ik wil thee."
+      Und dieselbe Lektion enthält auch "Een heer ziet veel kleine vogels."
+      Wenn ich mir die Kacheln immer wieder zeigen lasse
+      Dann ist "een" manchmal dabei, aber nie "Een"
+
   Regel: Die Kacheln enthalten außerdem 0 bis 4 falsche Wörter aus derselben Lektion, die in keiner Übersetzung des Satzes vorkommen
     Ihre Zahl schwankt, damit die übrigen Kacheln nicht verraten, ob noch ein Wort fehlt.
 
@@ -123,6 +129,15 @@ Funktionalität: Mit Wortkacheln antworten
       Und im Satz steht über mehrere Zeilen "gaan wij samen met de trein naar Amsterdam morgen"
       Wenn ich "morgen" vor "gaan" ziehe
       Dann steht im Satz "morgen gaan wij samen met de trein naar Amsterdam"
+
+  @browser
+  Regel: Der gelegte Satz lässt sich mit „Prüfen“ abgeben
+
+    Szenario: Kacheln mit dem Knopf prüfen
+      Angenommen ich soll "Ik wil thee." aus Kacheln legen
+      Und im Satz steht "ik wil thee"
+      Wenn ich „Prüfen“ wähle
+      Dann sehe ich "✓ Richtig"
 
   @browser
   Regel: Kacheln lassen sich auch mit der Tastatur bedienen

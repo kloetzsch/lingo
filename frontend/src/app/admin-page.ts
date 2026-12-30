@@ -1,4 +1,5 @@
 import { Clipboard } from '@angular/cdk/clipboard';
+import { I18nPluralPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -9,7 +10,7 @@ import { LessonsService } from './api/services';
 import { LESSON_PROMPT } from './lesson-prompt';
 
 @Component({
-  imports: [MatButtonModule, MatExpansionModule, MatInputModule],
+  imports: [I18nPluralPipe, MatButtonModule, MatExpansionModule, MatInputModule],
   selector: 'app-admin-page',
   styleUrl: './admin-page.scss',
   templateUrl: './admin-page.html',
@@ -19,7 +20,15 @@ export class AdminPage {
   private readonly snackBar = inject(MatSnackBar);
   private readonly clipboard = inject(Clipboard);
 
-  protected readonly lessons = signal<LessonSummary[]>([]);
+  protected readonly SENTENCES = { '=1': '1 Satz', other: '# Sätze' };
+  protected readonly NEW_SENTENCES = { '=1': '1 neuer Satz', other: '# neue Sätze' };
+  protected readonly NEW_TRANSLATIONS = {
+    '=1': '1 neue Übersetzung',
+    other: '# neue Übersetzungen',
+  };
+
+  /** `undefined`, solange die Lektionen noch nicht geladen sind. */
+  protected readonly lessons = signal<LessonSummary[] | undefined>(undefined);
   /** Sätze der bisher aufgeklappten Lektionen. */
   protected readonly sentences = signal<Record<number, LessonSentence[]>>({});
   protected readonly json = signal('');

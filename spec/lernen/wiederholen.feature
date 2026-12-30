@@ -133,3 +133,12 @@ Funktionalität: Sätze wiederholen
       Und ein Satz mit 3 Tagen Abstand ist erst in 1 Tag wieder fällig
       Wenn 2 Minuten vergehen
       Dann ist er heute fällig
+
+    Szenario: Antwort kurz nach Mitternacht
+      Der neue Abstand zählt ab dem Tag, der gerade begonnen hat.
+
+      Angenommen in Deutschland ist es 23:59 Uhr
+      Und ein Satz ist heute nach 3 Tagen wieder fällig
+      Wenn 2 Minuten vergehen
+      Und ich ihn ohne Hilfe richtig beantworte
+      Dann ist er in 7 Tagen wieder fällig

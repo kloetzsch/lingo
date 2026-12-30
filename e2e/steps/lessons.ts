@@ -2,6 +2,7 @@ import { expect, Locator, Page } from '@playwright/test';
 import { button, Given, lessonLink, sentencesOf, Then, When } from './fixtures';
 
 const LESSONS = /\/api\/lessons$/;
+const LESSON_SENTENCES = /\/api\/lessons\/\d+\/sentences$/;
 
 const jsonField = (page: Page) => page.getByLabel('JSON');
 const titles = (page: Page) => page.locator('mat-panel-title');
@@ -24,10 +25,14 @@ async function paste(page: Page, json: string): Promise<void> {
   await jsonField(page).fill(json);
 }
 
-/** Prüft und wartet auf das Ergebnis. */
+const message = (page: Page) => page.locator('mat-snack-bar-container');
+
+/** Prüft und wartet auf das Ergebnis oder die Meldung, dass die Prüfung scheiterte. */
 async function check(page: Page): Promise<void> {
   await button(page, 'Prüfen').click();
-  await expect(page.getByText(/^\s*(✓ „|✗ Das JSON enthält Fehler)/)).toBeVisible();
+  const report = page.getByText(/^\s*(✓ „|✗ Das JSON enthält Fehler)/);
+  const failure = page.getByText('Das JSON konnte nicht geprüft werden.', { exact: true });
+  await expect(report.or(failure)).toBeVisible();
 }
 
 /** Öffnet die Verwaltung, ohne eine schon offene neu zu laden. */
@@ -37,7 +42,8 @@ async function openAdmin(page: Page): Promise<void> {
   }
 }
 
-async function expand(page: Page, title: string): Promise<Locator> {
+/** Klappt die Lektion auf, ohne auf ihre Sätze zu warten. */
+async function openPanel(page: Page, title: string): Promise<Locator> {
   await openAdmin(page);
   const lesson = panel(page, title);
   const header = lesson.locator('mat-expansion-panel-header');
@@ -45,6 +51,11 @@ async function expand(page: Page, title: string): Promise<Locator> {
   if ((await header.getAttribute('aria-expanded')) !== 'true') {
     await header.click();
   }
+  return lesson;
+}
+
+async function expand(page: Page, title: string): Promise<Locator> {
+  const lesson = await openPanel(page, title);
   await expect(sources(lesson).first()).toBeVisible();
   return lesson;
 }
@@ -71,12 +82,18 @@ async function answerDialog(
 const deleteSentence = (page: Page, sentence: string) => button(page, `Satz „${sentence}“ löschen`);
 const deleteLesson = (page: Page, title: string) => button(page, `Lektion „${title}“ löschen`);
 
-async function copyPrompt(page: Page): Promise<string> {
+/** Klickt auf „Prompt kopieren“ und wartet auf die Meldung, ob es gelungen ist. */
+async function clickCopy(page: Page): Promise<void> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/verwaltung');
   // Die Zwischenablage kann noch den Prompt eines früheren Szenarios enthalten.
   await page.evaluate(() => navigator.clipboard.writeText(''));
   await button(page, 'Prompt kopieren').click();
+  await expect(message(page)).toBeVisible();
+}
+
+async function copyPrompt(page: Page): Promise<string> {
+  await clickCopy(page);
   await expect.poll(() => clipboard(page), 'Zwischenablage').not.toBe('');
   return clipboard(page);
 }
@@ -86,9 +103,18 @@ const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readTe
 // Importieren
 
 Given(
-  'ich habe das JSON der Lektion {string} mit {int} Sätzen eingefügt',
+  'ich habe das JSON der Lektion {string} mit {int} Satz/Sätzen eingefügt',
   async ({ page, state }, title: string, count: number) => {
     state.json = lessonJson(title, count);
+    await paste(page, state.json);
+  },
+);
+
+Given(
+  'ich habe das JSON der Lektion {string} mit diesen Sätzen eingefügt:',
+  async ({ page, state }, title: string, table) => {
+    const sentences = Object.entries(sentencesOf(table)).map(([de, nl]) => ({ de, nl }));
+    state.json = JSON.stringify({ title, sentences });
     await paste(page, state.json);
   },
 );
@@ -154,8 +180,15 @@ Given('ich habe das Beispiel aus dem Prompt als JSON eingefügt', async ({ page 
   await jsonField(page).fill(example);
 });
 
+Given('der Browser lässt das Kopieren nicht zu', async ({ page }) => {
+  // So meldet ein Browser der App, dass er nicht kopiert hat.
+  await page.addInitScript(() => {
+    document.execCommand = () => false;
+  });
+});
+
 When('ich den Prompt kopiere', async ({ page }) => {
-  await copyPrompt(page);
+  await clickCopy(page);
 });
 
 Then('der Prompt liegt in der Zwischenablage', async ({ page }) => {
@@ -232,6 +265,10 @@ Given('die Lektion {string} enthält diese Sätze:', async ({ api, state }, titl
   await api.importLesson(title, sentencesOf(table));
 });
 
+Given('die Sätze der Lektion lassen sich nicht laden', async ({ network }) => {
+  await network.block(LESSON_SENTENCES);
+});
+
 Given('ich habe ihn danach gelöscht', async ({ api, state }) => {
   await api.deleteSentence(state.sentence);
 });
@@ -244,7 +281,8 @@ Given(
 );
 
 When('ich die Lektion {string} in der Verwaltung aufklappe', async ({ page }, title: string) => {
-  await expand(page, title);
+  const lesson = await openPanel(page, title);
+  await expect(sources(lesson).or(message(page)).first()).toBeVisible();
 });
 
 When('ich die Verwaltung öffne', async ({ page }) => {
@@ -336,7 +374,12 @@ Then('gibt es die Lektion {string} noch', async ({ page, network }, title: strin
 
 /** Die Meldung zeigt, dass die App das Scheitern verarbeitet hat; vorher stünde der Eintrag ohnehin da. */
 const failureHandled = (page: Page) =>
-  expect(page.locator('mat-snack-bar-container')).toBeVisible();
+  expect(message(page)).toBeVisible();
+
+Then('ich sehe nicht {string}', async ({ page }, text: string) => {
+  await failureHandled(page);
+  await expect(page.getByText(text, { exact: true })).toHaveCount(0);
+});
 
 Then('zeigt die Liste den Satz {string} noch', async ({ page, state }, sentence: string) => {
   await failureHandled(page);
@@ -353,7 +396,7 @@ Then('zeigt die Liste die Lektion {string} noch', async ({ page }, title: string
 Then('ist der Satz {string} wieder neu', async ({ page, state }, sentence: string) => {
   await page.goto('/');
   const lesson = lessonLink(page, state.lesson);
-  await expect(lesson).toContainText(/\b1 Sätze · 0 fällig ·\s+1 neu/);
+  await expect(lesson).toContainText(/\b1 Satz · 0 fällig ·\s+1 neu/);
   await lesson.click();
   await expect(page.locator('.source')).toHaveText(sentence);
   // Ein neuer Satz beginnt mit Kacheln.

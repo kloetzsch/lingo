@@ -11,6 +11,13 @@ Funktionalität: Prompt für Claude kopieren
       Dann sehe ich "Prompt kopiert"
       Und der Prompt liegt in der Zwischenablage
 
+  Regel: Lässt sich der Prompt nicht kopieren, sagt das eine Meldung
+
+    Szenario: Der Browser lässt das Kopieren nicht zu
+      Angenommen der Browser lässt das Kopieren nicht zu
+      Wenn ich den Prompt kopiere
+      Dann sehe ich "Der Prompt konnte nicht kopiert werden."
+
   Regel: Der Prompt legt Umfang, Abwechslung und Form der Lektion fest
 
     Szenario: Vorgaben im Prompt

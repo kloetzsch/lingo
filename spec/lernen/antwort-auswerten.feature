@@ -137,3 +137,4 @@ Funktionalität: Antwort auswerten
       Wenn ich „Weiß ich nicht“ wähle
       Dann ist die Antwort falsch
       Und als Lösung wird "Ik wil thee." gezeigt
+      Und es wird keine Abweichung genannt

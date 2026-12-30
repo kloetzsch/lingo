@@ -25,6 +25,10 @@ public class LessonSteps(App app)
     [Given("der Satz {string} ist in {int} Tagen wieder fällig")]
     public Task GivenDueSentence(string source, int days) => app.SetProgress(source, 1, app.Today.AddDays(days));
 
+    [Given("der Satz {string} ist heute nach {int} Tagen wieder fällig")]
+    public Task GivenDueToday(string source, int interval) =>
+        app.SetProgress(source, App.StageOf(interval), app.Today);
+
     [Given("es gibt die Lektionen {string} und {string}")]
     public async Task GivenTwoLessons(string first, string second)
     {
@@ -65,6 +69,20 @@ public class LessonSteps(App app)
             part == "der Titel" ? text : "Lang",
             (part == "der erste deutsche Satz" ? text : "Danke!",
                 [part == "die erste Übersetzung" ? text : "Bedankt!"])));
+    }
+
+    [When("ich den Satz {string} ohne Hilfe richtig beantworte")]
+    public async Task WhenAnswered(string source)
+    {
+        var solution = await app.Db(db => db.Sentences
+            .Where(sentence => sentence.Source == source)
+            .SelectMany(sentence => sentence.Variants)
+            .OrderBy(variant => variant.Position)
+            .Select(variant => variant.Text)
+            .FirstAsync());
+        var response = await app.Http.PostAsJsonAsync("/api/attempts", new AttemptRequest(
+            Guid.NewGuid(), await app.SentenceId(source), solution, UsedTiles: false, IsRepeat: false));
+        response.EnsureSuccessStatusCode();
     }
 
     [When("ich die Übersicht öffne")]
@@ -141,7 +159,8 @@ public class LessonSteps(App app)
         Assert.Equal(report!.Title, Assert.Single(await app.Lessons()).Title);
 
     [Then("ist der Satz {string} weiterhin in {int} Tagen fällig")]
-    public async Task ThenStillDueIn(string source, int days) =>
+    [Then("ist der Satz {string} in {int} Tagen wieder fällig")]
+    public async Task ThenDueIn(string source, int days) =>
         Assert.Equal(app.Today.AddDays(days), await app.DueOn(source));
 
     /// <summary>Prüfen oder Importieren; auch ein abgelehnter Import liefert einen Bericht.</summary>
