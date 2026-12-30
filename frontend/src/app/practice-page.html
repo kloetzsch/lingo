@@ -110,7 +110,7 @@
   } @else {
     <p>{{ session.firstTryCorrect() }} von {{ session.total() }} im ersten Versuch richtig</p>
     @if (session.wrong().length > 0) {
-      <h2>Diese Sätze kommen morgen wieder</h2>
+      <h2>Diese Sätze waren noch nicht richtig</h2>
       <ul>
         @for (sentence of session.wrong(); track sentence.id) {
           <li>{{ sentence.source }}</li>

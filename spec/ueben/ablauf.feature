@@ -107,7 +107,7 @@ Funktionalität: Eine Einheit üben
       Wenn ich im ersten Durchgang nur "Ich will Tee." falsch beantworte
       Und ich die Wiederholung richtig beantworte
       Dann sehe ich "1 von 2 im ersten Versuch richtig"
-      Und unter "Diese Sätze kommen morgen wieder" steht nur "Ich will Tee."
+      Und unter "Diese Sätze waren noch nicht richtig" steht nur "Ich will Tee."
 
   Regel: Nach der Zusammenfassung lässt sich gleich eine neue Einheit beginnen
 

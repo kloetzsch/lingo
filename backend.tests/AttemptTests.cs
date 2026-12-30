@@ -97,7 +97,7 @@ public class AttemptTests : ApiTest
         await UndoAccept(request);
 
         Assert.Equal(1, await WithDb(db => db.Variants.CountAsync()));
-        Assert.Equal((1, Today.AddDays(1)), await State(sentence));
+        Assert.Equal((2, Today.AddDays(3)), await State(sentence));
         Assert.False(await WithDb(db => db.Attempts.Select(attempt => attempt.Correct).SingleAsync()));
     }
 

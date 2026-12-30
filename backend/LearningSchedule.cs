@@ -13,13 +13,17 @@ public static class LearningSchedule
     /// <param name="before">Bisheriger Stand, <c>null</c> bei einem neuen Satz.</param>
     public static ProgressState Next(ProgressState? before, Outcome outcome, DateOnly today)
     {
-        if (outcome == Outcome.Wrong)
-        {
-            return At(1, today);
-        }
         if (before is null)
         {
             return At(outcome == Outcome.Correct ? 2 : 1, today);
+        }
+        if (outcome == Outcome.Wrong)
+        {
+            var lower = At(Math.Max(before.Stage - 1, 1), today);
+            // Vor der Fälligkeit geübt: Ein Fehler soll den Satz nicht nach hinten verschieben.
+            return before.DueOn > today && before.DueOn < lower.DueOn
+                ? lower with { DueOn = before.DueOn }
+                : lower;
         }
         // Vor der Fälligkeit geübt: Sonst ließen sich die Abstände an einem Tag überspringen.
         if (before.DueOn > today)

@@ -56,7 +56,7 @@ Funktionalität: Eigene Antwort anerkennen
       Wenn ich ihn falsch beantworte
       Und ich ihn bei der Wiederholung am Ende der Einheit falsch beantworte
       Und ich meine Antwort anerkenne
-      Dann ist er in 1 Tag wieder fällig
+      Dann ist er in 3 Tagen wieder fällig
       Und meine Antwort gilt künftig als richtig
 
   Regel: Rückgängig stellt Übersetzungen und Fälligkeit wieder her
@@ -66,7 +66,7 @@ Funktionalität: Eigene Antwort anerkennen
       Wenn ich ihn falsch beantworte
       Und ich meine Antwort anerkenne
       Und ich das Anerkennen rückgängig mache
-      Dann ist er in 1 Tag wieder fällig
+      Dann ist er in 3 Tagen wieder fällig
       Und meine Antwort gilt künftig als falsch
 
   @browser
